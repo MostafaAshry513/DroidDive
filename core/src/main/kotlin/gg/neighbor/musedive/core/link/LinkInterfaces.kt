@@ -43,3 +43,11 @@ fun interface MuseHttp {
     /** Null when the request could not be made at all (no network, timeout). */
     suspend fun send(request: HttpRequest): HttpReply?
 }
+
+/**
+ * Streaming HTTP for model replies. The app implements it with OkHttp: a successful `text/event-stream` response
+ * calls [onLine] for each line and returns an empty body; a non-streaming response returns its body as usual.
+ */
+fun interface MuseStream {
+    suspend fun send(request: HttpRequest, onLine: (String) -> Unit): HttpReply?
+}

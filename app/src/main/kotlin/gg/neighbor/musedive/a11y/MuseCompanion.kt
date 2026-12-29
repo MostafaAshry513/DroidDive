@@ -29,7 +29,7 @@ internal class MuseCompanion(private val service: PilotAccessibilityService) : V
     private val flagsBase = Params.FLAG_NOT_FOCUSABLE or Params.FLAG_NOT_TOUCH_MODAL
     private val params = Params(0, 0, Params.TYPE_ACCESSIBILITY_OVERLAY, flagsBase, PixelFormat.TRANSLUCENT).apply {
         gravity = Gravity.TOP or Gravity.LEFT
-        title = "MuseDive avatar"
+        title = "DroidDive avatar"
     }
     private val scope = MainScope()
     private val screen = MutableStateFlow(true)

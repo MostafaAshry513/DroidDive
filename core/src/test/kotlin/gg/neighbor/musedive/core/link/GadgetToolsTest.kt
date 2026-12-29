@@ -71,7 +71,7 @@ class GadgetToolsTest {
     @Test
     fun guideIsTheAndroidController() {
         val guide = DeviceGuide.text
-        assertTrue(guide.startsWith("# MuseDive Android Controller\n"))
+        assertTrue(guide.startsWith("# DroidDive Android Controller\n"))
         for (ios in listOf("ESP32", "ScreenCaptureKit", "AssistiveTouch", "iPhone", "390 x 844")) assertFalse(ios in guide, ios)
         assertTrue("Observe -> Act -> Verify" in guide)
         assertTrue("lock screen" in guide)

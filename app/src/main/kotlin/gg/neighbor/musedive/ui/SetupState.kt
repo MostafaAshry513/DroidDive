@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import gg.neighbor.musedive.ProviderMode
 import gg.neighbor.musedive.a11y.PilotAccessibilityService
 import gg.neighbor.musedive.museDive
 
@@ -41,7 +42,11 @@ data class SetupState(
                     (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         granted(context, Manifest.permission.POST_NOTIFICATIONS)),
                 battery = power.isIgnoringBatteryOptimizations(context.packageName),
-                paired = context.museDive.pairing.paired.value,
+                paired = if (context.museDive.prefs.provider.value.mode == ProviderMode.OPENAI) {
+                    context.museDive.prefs.provider.value.openAiConfigured
+                } else {
+                    context.museDive.pairing.paired.value
+                },
             )
         }
 

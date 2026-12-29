@@ -6,9 +6,9 @@ package gg.neighbor.musedive.core.link
 /** The Markdown `device.guide` answer: how Muse sees and operates this phone. */
 object DeviceGuide {
     val text: String = """
-        # MuseDive Android Controller
+        # DroidDive Android Controller
 
-        This gadget is the MuseDive app (MuseDive for Android) running directly on the user's Android phone. It reads the screen through Android's accessibility service (texts and their positions, plus a screenshot when asked) and operates any app directly with taps, swipes, text entry and the system Back, Home and Recents actions. No extra hardware is involved.
+        This gadget is the DroidDive app (DroidDive for Android) running directly on the user's Android phone. It reads the screen through Android's accessibility service (texts and their positions, plus a screenshot when asked) and operates any app directly with taps, swipes, text entry and the system Back, Home and Recents actions. No extra hardware is involved.
 
         ## How to operate any app (Observe -> Act -> Verify)
 
@@ -23,8 +23,8 @@ object DeviceGuide {
         ## Notes
         - Coordinates are dp (density-independent pixels) with origin `(0, 0)` at the top-left of the whole screen, status bar included (typically about `411 x 914`).
         - Text entries may carry `editable`, `focused`, `checked`, `selected`, `hint` (a field's placeholder) and `password` (a password field: its content is never read, but you may type into it when the user asks).
-        - The phone must be unlocked; MuseDive cannot operate the lock screen.
-        - Commands need MuseDive's accessibility service to be on. Call `device.health` if an action reports not ready. The owner can pause MuseDive or block apps; such commands fail with a message saying so.
+        - The phone must be unlocked; DroidDive cannot operate the lock screen.
+        - Commands need DroidDive's accessibility service to be on. Call `device.health` if an action reports not ready. The owner can pause DroidDive or block apps; such commands fail with a message saying so.
         - Never assume a previous screen layout is still open; apps reopen wherever they were left.
     """.trimIndent()
 }

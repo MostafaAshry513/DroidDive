@@ -50,19 +50,19 @@ class GadgetSessionTest {
     }
 
     @Test
-    fun registersAsMuseDiveAndroidWithTheIphoneToolNames() = runTest {
+    fun registersAsDroidDiveAndroidWithTheIphoneToolNames() = runTest {
         val vm = FakeMuseVm(backgroundScope)
         val (session, run) = start(vm)
         val register = vm.control.receive()
         assertEquals("link.register", register.string("method"))
         assertEquals("req", register.string("type"))
         val p = register.obj("params")!!
-        assertEquals("MuseDive Android", p.string("display_name"))
+        assertEquals("DroidDive Android", p.string("display_name"))
         assertEquals("gadget-abc123", p.string("node_id"))
         assertEquals("linux", p.string("platform"))
         assertEquals("gadget", p.string("device_family"))
-        assertEquals("musedive-android", p.string("model_id"))
-        assertEquals("MuseDive Android", p.obj("metadata")!!.string("model_name"))
+        assertEquals("droiddive-android", p.string("model_id"))
+        assertEquals("DroidDive Android", p.obj("metadata")!!.string("model_name"))
         assertEquals(false, p.boolean("is_wakeup_supported"))
         assertEquals(GadgetToolsTest.IPHONE_TOOLS, p.obj("commands_v2")!!.keys)
         assertFalse(session.isRegistered)
@@ -121,7 +121,7 @@ class GadgetSessionTest {
         vm.sendControl(invoke("g", "device.guide"))
         val result = vm.control.receive()
         assertEquals("markdown", result.obj("payload")!!.string("format"))
-        assertTrue(result.obj("payload")!!.string("guide")!!.startsWith("# MuseDive Android Controller"))
+        assertTrue(result.obj("payload")!!.string("guide")!!.startsWith("# DroidDive Android Controller"))
         assertEquals(0, calls)
         vm.sendControl(buildJsonObject { put("method", JsonPrimitive("link.invoke")); put("id", JsonPrimitive("x")); put("command", JsonPrimitive(3)) })
         val bad = vm.control.receive()

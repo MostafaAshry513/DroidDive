@@ -37,11 +37,11 @@ object Notifications {
     }
 
     /** The foreground-service notification: link state, with Talk, Pause/Resume and Quit. */
-    fun link(context: Context, link: AppStatus.Link, paused: Boolean, phase: TalkPhase): Notification {
+    fun link(context: Context, link: AppStatus.Link, paused: Boolean, phase: TalkPhase, openAi: Boolean = false): Notification {
         val title = when {
-            phase != TalkPhase.IDLE -> context.getString(talkText(phase))
-            paused -> context.getString(R.string.link_paused)
-            else -> context.getString(linkText(link))
+            phase != TalkPhase.IDLE -> context.getString(talkText(phase, openAi))
+            paused -> context.getString(if (openAi) R.string.link_paused_ai else R.string.link_paused)
+            else -> context.getString(linkText(link, openAi))
         }
         val reason = (link as? AppStatus.Link.Retrying)?.reason
         return Notification.Builder(context, CHANNEL_LINK)
@@ -58,10 +58,10 @@ object Notifications {
             .build()
     }
 
-    fun working(context: Context): Notification = Notification.Builder(context, CHANNEL_TALK)
+    fun working(context: Context, openAi: Boolean = false): Notification = Notification.Builder(context, CHANNEL_TALK)
         .setSmallIcon(R.drawable.ic_talk)
-        .setContentTitle(context.getString(R.string.work_working))
-        .setContentText(context.getString(R.string.work_working_body))
+        .setContentTitle(context.getString(if (openAi) R.string.work_working_ai else R.string.work_working))
+        .setContentText(context.getString(if (openAi) R.string.work_working_body_ai else R.string.work_working_body))
         .setOngoing(true)
         .setContentIntent(openApp(context))
         .addAction(action(context, R.string.action_stop, MuseLinkService.pendingAction(context, MuseLinkService.ACTION_STOP_WORK)))
@@ -77,22 +77,22 @@ object Notifications {
         .setContentIntent(openApp(context))
         .build()
 
-    fun linkText(link: AppStatus.Link) = when (link) {
+    fun linkText(link: AppStatus.Link, openAi: Boolean = false) = when (link) {
         AppStatus.Link.Off -> R.string.link_off
-        AppStatus.Link.NotPaired -> R.string.link_not_paired
-        AppStatus.Link.Connecting -> R.string.link_connecting
-        AppStatus.Link.Ready -> R.string.link_ready
-        is AppStatus.Link.Retrying -> R.string.link_retrying
-        AppStatus.Link.PairAgain -> R.string.link_pair_again
+        AppStatus.Link.NotPaired -> if (openAi) R.string.link_not_paired_ai else R.string.link_not_paired
+        AppStatus.Link.Connecting -> if (openAi) R.string.link_connecting_ai else R.string.link_connecting
+        AppStatus.Link.Ready -> if (openAi) R.string.link_ready_ai else R.string.link_ready
+        is AppStatus.Link.Retrying -> if (openAi) R.string.link_retrying_ai else R.string.link_retrying
+        AppStatus.Link.PairAgain -> if (openAi) R.string.link_pair_again_ai else R.string.link_pair_again
     }
 
-    fun talkText(phase: TalkPhase) = when (phase) {
+    fun talkText(phase: TalkPhase, openAi: Boolean = false) = when (phase) {
         TalkPhase.IDLE -> R.string.talk_idle
         TalkPhase.PREPARING -> R.string.talk_preparing
         TalkPhase.LISTENING -> R.string.talk_listening
-        TalkPhase.SENDING -> R.string.talk_sending
-        TalkPhase.THINKING -> R.string.talk_thinking
-        TalkPhase.ANSWERING -> R.string.talk_answering
+        TalkPhase.SENDING -> if (openAi) R.string.talk_sending_ai else R.string.talk_sending
+        TalkPhase.THINKING -> if (openAi) R.string.talk_thinking_ai else R.string.talk_thinking
+        TalkPhase.ANSWERING -> if (openAi) R.string.talk_answering_ai else R.string.talk_answering
     }
 
     /** Through the invisible TalkActivity, which can also take the microphone after a reboot. */

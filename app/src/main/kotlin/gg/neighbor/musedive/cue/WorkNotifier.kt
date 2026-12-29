@@ -42,7 +42,7 @@ class WorkNotifier(private val context: Context) : CommandListener {
         status.working.value = true
         if (began && canNotify()) {
             manager.cancel(Notifications.ID_RESULT)
-            manager.notify(Notifications.ID_WORK, Notifications.working(context))
+            manager.notify(Notifications.ID_WORK, Notifications.working(context, context.museDive.prefs.useOpenAi))
         }
     }
 
@@ -63,12 +63,19 @@ class WorkNotifier(private val context: Context) : CommandListener {
             result
         }
         if (!WorkCue.maySound(status.talk.value)) return
+        val openAi = context.museDive.prefs.useOpenAi
         val (title, body) = when (val content = FinishNotice.content(event.ok, event.reply)) {
-            is FinishNotice.Content.Reply -> context.getString(R.string.result_reply_title) to content.message
+            is FinishNotice.Content.Reply -> context.getString(
+                if (openAi) R.string.result_reply_title_ai else R.string.result_reply_title,
+            ) to content.message
             is FinishNotice.Content.Mark -> if (content.ok) {
-                context.getString(R.string.result_done) to context.getString(R.string.result_done_body)
+                context.getString(R.string.result_done) to context.getString(
+                    if (openAi) R.string.result_done_body_ai else R.string.result_done_body,
+                )
             } else {
-                context.getString(R.string.result_stopped) to context.getString(R.string.result_stopped_body)
+                context.getString(R.string.result_stopped) to context.getString(
+                    if (openAi) R.string.result_stopped_body_ai else R.string.result_stopped_body,
+                )
             }
         }
         if (status.appInFront.value || !canNotify()) {

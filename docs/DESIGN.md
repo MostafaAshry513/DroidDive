@@ -1,8 +1,8 @@
-# MuseDive for Android: design
+# DroidDive for Android: design
 
 Design notes from 2026-12-16. See the [setup guide](../README.md) for current pairing options and controls.
 
-MuseDive for Android lets the owner talk to Muse (Meta's AI) and have Muse operate the phone. The phone registers
+DroidDive for Android lets the owner talk to Muse (Meta's AI) and have Muse operate the phone. The phone registers
 with the owner's Muse VM as a **Muse gadget** (Muse Gadget SDK protocol, Noise XX over WebSocket), exposes the same
 `phone.*` tools as MuseDive for iPhone, and carries them out **directly through an AccessibilityService** (no ESP32
 HID board, no OCR). Reference implementation: MuseDive for iPhone
@@ -15,7 +15,7 @@ service · 8 Talking · 9 Cues · 10 Pairing · 11 Onboarding · 12 Service and 
 ## 1. Goals and non-goals
 
 Goals
-- Muse sees this phone as **"MuseDive Android"** and can call the same tools, with the same names and parameters, as
+- Muse sees this phone as **"DroidDive Android"** and can call the same tools, with the same names and parameters, as
   on the iPhone, so the instructions written for MuseDive for iPhone keep working.
 - Reading the screen and acting on it are exact (the accessibility tree gives texts and bounds; gestures and node
   actions need no pointer calibration), so Japanese, emoji and multi-line text are typed in one step.
@@ -168,9 +168,9 @@ Same sequence as `MuseBridge.connectionLoop` and `ActiveNoiseSession.run`:
 3. `wss://<noiseHost>/v1/noise?vm_id=<sessionId>` with `Authorization: Bearer <vm_auth_token>`; 4 MiB messages;
    OkHttp `pingInterval(20 s)` replaces the Swift ping task.
 4. Noise XX (initiator), then `POST /api/gadget/control` on service `gadget` as an open stream.
-5. `link.register` with `node_id`, `display_name: "MuseDive Android"`, `platform: "linux"` (the value the iPhone
+5. `link.register` with `node_id`, `display_name: "DroidDive Android"`, `platform: "linux"` (the value the iPhone
    port uses and Muse accepts; see Risks), `version`, `device_family: "gadget"`, `model_id: "musedive-android"`,
-   `metadata.model_name: "MuseDive Android"`, `is_wakeup_supported: false`, `commands_v2` (section 6).
+   `metadata.model_name: "DroidDive Android"`, `is_wakeup_supported: false`, `commands_v2` (section 6).
 6. Loop: `link.invoke` → dispatcher → `link.result` (`ok`, `payload` or `error`). `device.guide` is answered in the
    session. Results over 256 KiB drop `data_base64` and set `image_omitted: "exceeded_256kb_budget"`.
    Invokes are reserved in arrival order before the next frame is read (iOS uses `Task.immediate`; Kotlin uses

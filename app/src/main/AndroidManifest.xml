@@ -39,6 +39,7 @@
         android:name=".MuseDiveApp"
         android:localeConfig="@xml/locales_config"
         android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@drawable/ic_musedive"
@@ -76,7 +77,7 @@
             android:launchMode="singleTask"
             android:noHistory="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.MuseDive.Invisible" />
+            android:theme="@style/Theme.DroidDive.Invisible" />
 
         <!-- The Assist gesture's way in. TalkActivity ignores extras from here and acts only for the assistant role. -->
         <activity-alias

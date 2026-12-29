@@ -21,7 +21,7 @@ import kotlinx.serialization.json.buildJsonObject
 
 /** Requests and replies of the Muse REST API and the Noise endpoint, without any HTTP client. */
 object MuseApi {
-    fun userAgent(appVersion: String) = "musedive-android/$appVersion"
+    fun userAgent(appVersion: String) = "droiddive-android/$appVersion"
 
     fun fetchVmsRequest(record: MusePairingRecord, userAgent: String, apiRoot: String = MuseServerHosts.apiRoot(record.apiUrlV2)) = HttpRequest(
         method = "GET",

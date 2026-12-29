@@ -8,4 +8,5 @@
     <string name="home_start">準備して待機</string>
     <string name="avatar_show">アバターを表示</string>
     <string name="avatar_hide">アバターをしまう</string>
+    <string name="home_phase_working_ai">AI が操作中</string>
 </resources>

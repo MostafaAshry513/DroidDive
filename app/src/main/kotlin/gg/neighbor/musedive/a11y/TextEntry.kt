@@ -45,7 +45,7 @@ class TextEntry(private val service: AccessibilityService) {
      */
     suspend fun paste(field: TextField, text: String, replaceAll: Boolean): Boolean {
         val node = field.ref as? AccessibilityNodeInfo ?: return false
-        val clip = ClipData.newPlainText("MuseDive", text)
+        val clip = ClipData.newPlainText("DroidDive", text)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
         }

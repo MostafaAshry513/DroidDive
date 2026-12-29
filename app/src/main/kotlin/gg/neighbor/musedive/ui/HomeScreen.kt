@@ -29,7 +29,7 @@ import gg.neighbor.musedive.ui.theme.*
 import kotlinx.coroutines.delay
 
 @Composable
-fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, onPair: () -> Unit) {
+fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, onPair: () -> Unit, onChat: () -> Unit = {}, onProvider: () -> Unit = {}) {
     val context = LocalContext.current
     val app = context.museDive
     val link by app.status.link.collectAsState()
@@ -39,7 +39,8 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
     val policy by app.prefs.policy.collectAsState()
     val running by MuseLinkService.running.collectAsState()
     val remaining = listOf(setup.microphone, setup.notifications, setup.battery).count { !it }
-    val home = HomeModel.of(HomeInputs(setup.essentials, remaining, link, phase, policy.paused, running, working, setup.microphone))
+    val home = HomeModel.of(HomeInputs(setup.essentials, remaining, link, phase, policy.paused, running, working, setup.microphone,
+        openAi = app.prefs.useOpenAi))
     LaunchedEffect(banner) {
         val shown = banner ?: return@LaunchedEffect
         delay(3000)
@@ -49,7 +50,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
     val heard by app.status.heard.collectAsState()
     val reply by app.status.reply.collectAsState()
     HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident,
-        quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) }, transcript = listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n"),
+        chat = onChat, quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) }, transcript = listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n"),
         press = {
         when (home.primary) {
             Primary.TALK, Primary.SEND -> TalkTrigger.press(context)
@@ -57,6 +58,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
             Primary.RESUME -> app.prefs.setPaused(false)
             Primary.START -> MuseLinkService.start(context, withMicrophone = setup.microphone)
             Primary.PAIR -> onPair()
+            Primary.PAIR_AI -> onProvider()
             Primary.SETUP -> onSetup()
         }
     })
@@ -64,7 +66,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
 
 @Composable
 internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, details: () -> Unit, press: () -> Unit,
-    resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {},
+    resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {}, chat: () -> Unit = {},
 ) {
     val waiting = home.primary == Primary.TALK && !home.talking
     val palette = LocalPalette.current
@@ -75,7 +77,9 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
         Column(Modifier.widthIn(max = 480.dp).fillMaxSize().padding(horizontal = Space.side, vertical = Space.l),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("musedive for android", Modifier.weight(1f), style = MuseType.mono, color = ink)
+                Text("droiddive for android", Modifier.weight(1f), style = MuseType.mono, color = ink)
+                Key(stringResource(R.string.home_type), chat)
+                Spacer(Modifier.width(Space.s))
                 Key(stringResource(R.string.home_details), details)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

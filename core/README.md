@@ -25,6 +25,9 @@ Package `gg.neighbor.musedive.core` (see `docs/DESIGN.md` sections 3 to 5):
 | `link/MuseApi.kt`, `LinkResult.kt`, `UploadForm.kt` | REST requests and replies, register params; result budget; `/fs/upload` body |
 | `link/VoiceTurn.kt` | A spoken turn over the session (`/chat/subscribe`, `/chat/stream`) |
 | `link/LinkInterfaces.kt` | What the app implements: `LinkSocket`, `LinkSocketFactory`, `MuseHttp` |
+| `openai/OpenAiConfig.kt`, `OpenAiChat.kt`, `OpenAiModels.kt` | OpenAI API compatible endpoint resolution, Chat Completions request/response parsing, `/models` listing |
+| `openai/OpenAiTools.kt`, `OpenAiAgent.kt` | `commands_v2` → function tools; the local tool-calling loop with bounded history |
+| `openai/OpenAiSpeech.kt` | WAV encoding and `/audio/transcriptions` for voice turns |
 | `pairing/PairingFile.kt` | Import of the Mac script's `muse-pairing.json` |
 | `pairing/PairingCheck.kt` | Checks a pairing with Muse before it is saved; keeps tokens rotated during the check |
 | `pairing/PairingResponder.kt` | BLE setup message handling (the Mac script's logic without Bluetooth) |

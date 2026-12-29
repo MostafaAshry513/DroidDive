@@ -13,11 +13,10 @@ import android.widget.Toast
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.core.cue.TalkPress
-import gg.neighbor.musedive.core.link.GadgetSession
-import gg.neighbor.musedive.core.link.VoiceTurn
 import gg.neighbor.musedive.cue.Tones
 import gg.neighbor.musedive.museDive
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,14 +25,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * A spoken turn with Muse, started by any talk trigger: listen, send the note over the gadget's own session, speak
- * the replies (DESIGN.md 8.3). A press while Muse answers starts a new turn; Muse's work on the phone goes on.
+ * A spoken turn with the selected mind, started by any talk trigger: listen, send the note through [TalkBackend],
+ * speak the replies (DESIGN.md 8.3). A press while an answer is playing starts a new turn; work on the phone goes on.
  */
 class TalkController(
     private val context: Context,
     private val scope: CoroutineScope,
-    private val session: () -> GadgetSession?,
-    private val nodeId: () -> String?,
+    private val backend: TalkBackend,
     private val onReply: (String) -> Unit,
 ) {
     private val status = context.museDive.status
@@ -45,12 +43,18 @@ class TalkController(
         .build()
     private val turns = AtomicInteger(0)
     private var turn: Job? = null
+    private val speechLock = Any()
+    private var spokenText = ""
 
     fun press() {
         when (TalkPress.action(status.talk.value)) {
             TalkPress.Action.SEND_NOW -> recorder.finishNow()
             TalkPress.Action.START_LISTENING, TalkPress.Action.NEW_TURN -> startTurn()
         }
+    }
+
+    fun cancelTurn() {
+        turn?.cancel()
     }
 
     fun shutdown() {
@@ -76,12 +80,12 @@ class TalkController(
         status.talk.value = TalkPhase.PREPARING
         if (!recorder.permitted()) return tell(R.string.talk_no_mic)
         val live = withTimeoutOrNull(CONNECT_WAIT_MS) {
-            while (session()?.isRegistered != true) delay(POLL_MS)
-            session()
+            while (!backend.ready()) delay(POLL_MS)
+            true
         }
-        val node = nodeId()
-        if (live == null || node == null) return tell(R.string.talk_not_connected)
-        val chat = context.museDive.prefs.voiceChat() ?: return tell(R.string.talk_failed)
+        if (live != true) return tell(
+            if (context.museDive.prefs.useOpenAi) R.string.talk_not_connected_ai else R.string.talk_not_connected,
+        )
         audio.requestAudioFocus(listenFocus)
         Tones.listen()
         status.talk.value = TalkPhase.LISTENING
@@ -90,23 +94,62 @@ class TalkController(
         if (!note.heardSpeech) return tell(R.string.talk_nothing_heard)
         status.talk.value = TalkPhase.SENDING
         status.heard.value = ""
-        val outcome = VoiceTurn(
-            session = live,
-            onHeard = { heard ->
-                status.heard.value = heard
-                if (turns.get() == id && status.talk.value == TalkPhase.SENDING) status.talk.value = TalkPhase.THINKING
-            },
-            onReply = { text ->
-                status.reply.value = text
-                onReply(text)
-                if (turns.get() == id) status.talk.value = TalkPhase.ANSWERING
-                scope.launch { speaker.speak(text) }
-            },
-        ).run(chat, node, note.pcm)
-        if (outcome is VoiceTurn.Outcome.Failed) tell(R.string.talk_failed)
+        synchronized(speechLock) { spokenText = "" }
+        val ok = try {
+            backend.run(
+                pcm = note.pcm,
+                onHeard = { heard ->
+                    status.heard.value = heard
+                    if (turns.get() == id && status.talk.value == TalkPhase.SENDING) status.talk.value = TalkPhase.THINKING
+                },
+                onReply = { text ->
+                    status.reply.value = text
+                    onReply(text)
+                    if (turns.get() == id) status.talk.value = TalkPhase.ANSWERING
+                    speakRemainder(text)
+                },
+                onDelta = { text ->
+                    if (turns.get() == id) {
+                        status.reply.value = text
+                        speakStreaming(text)
+                    }
+                },
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+        if (!ok) tell(
+            if (context.museDive.prefs.useOpenAi) R.string.talk_failed_ai else R.string.talk_failed,
+        )
         // Let the last reply be heard to the end before the turn is over.
         delay(SPEECH_START_MS)
         speaker.speaking.first { !it }
+    }
+
+    /** Speaks complete sentences from an accumulated streamed reply, without repeating earlier chunks. */
+    private fun speakStreaming(accumulated: String) {
+        if (accumulated.isEmpty()) return
+        val chunk = synchronized(speechLock) {
+            if (!accumulated.startsWith(spokenText)) spokenText = ""
+            val fresh = accumulated.substring(spokenText.length)
+            val end = SENTENCE_END.findAll(fresh).lastOrNull()?.range?.last?.plus(1) ?: return
+            val part = fresh.substring(0, end)
+            spokenText += part
+            part
+        }
+        if (chunk.isNotBlank()) scope.launch { speaker.speak(chunk) }
+    }
+
+    /** Speaks the part of the final reply that streaming did not already speak. */
+    private fun speakRemainder(final: String) {
+        val remainder = synchronized(speechLock) {
+            val rest = if (final.startsWith(spokenText)) final.substring(spokenText.length) else final
+            spokenText = final
+            rest
+        }
+        if (remainder.isNotBlank()) scope.launch { speaker.speak(remainder) }
     }
 
     private fun tell(message: Int) {
@@ -114,6 +157,9 @@ class TalkController(
     }
 
     private companion object {
+        /** Punctuation that ends a sentence worth speaking while the rest is still streaming. */
+        val SENTENCE_END = Regex("[.!?。！？](?=\\s|$)|\\n")
+
         /** A press right after Start may come before the link is up. */
         const val CONNECT_WAIT_MS = 10_000L
         const val POLL_MS = 200L

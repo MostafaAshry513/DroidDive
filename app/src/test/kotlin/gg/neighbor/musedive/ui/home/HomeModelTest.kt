@@ -70,6 +70,14 @@ class HomeModelTest {
     }
 
     @Test
+    fun openAiWithoutAProviderOffersProviderSetup() {
+        val home = HomeModel.of(ready.copy(link = Link.NotPaired, openAi = true))
+        assertEquals(Primary.PAIR_AI, home.primary)
+        assertEquals(R.string.provider_not_configured, home.phase)
+        assertTrue(home.problem)
+    }
+
+    @Test
     fun pausedSleepsAndOffersResume() {
         val home = HomeModel.of(ready.copy(paused = true))
         assertEquals(Primary.RESUME, home.primary)

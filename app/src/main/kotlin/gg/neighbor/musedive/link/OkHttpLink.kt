@@ -9,6 +9,7 @@ import gg.neighbor.musedive.core.link.LinkClosedException
 import gg.neighbor.musedive.core.link.LinkSocket
 import gg.neighbor.musedive.core.link.LinkSocketFactory
 import gg.neighbor.musedive.core.link.MuseHttp
+import gg.neighbor.musedive.core.link.MuseStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -38,6 +39,17 @@ object MuseClient {
     }
 }
 
+/** A longer read timeout for model turns, which can think longer than a Muse REST call. */
+object OpenAiClient {
+    val okHttp: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
+}
+
 class OkHttpMuseHttp(
     private val client: OkHttpClient = MuseClient.okHttp,
     private val onNetworkError: (IOException) -> Unit = {},
@@ -59,6 +71,43 @@ class OkHttpMuseHttp(
                     response.use { HttpReply(it.code, it.body.bytes()) }
                 } catch (e: IOException) {
                     onNetworkError(e)
+                    null
+                }
+                if (cont.isActive) cont.resume(reply)
+            }
+        })
+    }
+}
+
+class OkHttpMuseStream(private val client: OkHttpClient = OpenAiClient.okHttp) : MuseStream {
+    override suspend fun send(request: HttpRequest, onLine: (String) -> Unit): HttpReply? = suspendCancellableCoroutine { cont ->
+        val builder = Request.Builder().url(request.url)
+        request.headers.forEach { (name, value) -> builder.addHeader(name, value) }
+        builder.method(request.method, request.body?.toRequestBody() ?: if (request.method == "POST") ByteArray(0).toRequestBody() else null)
+        val call = client.newCall(builder.build())
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isActive) cont.resume(null)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val reply = try {
+                    response.use { res ->
+                        val streaming = res.code in 200..299 &&
+                            res.header("Content-Type")?.contains("text/event-stream", ignoreCase = true) == true
+                        if (!streaming) {
+                            HttpReply(res.code, res.body.bytes())
+                        } else {
+                            val source = res.body.source()
+                            while (!source.exhausted()) {
+                                val line = source.readUtf8Line() ?: break
+                                onLine(line)
+                            }
+                            HttpReply(res.code, ByteArray(0))
+                        }
+                    }
+                } catch (e: IOException) {
                     null
                 }
                 if (cont.isActive) cont.resume(reply)

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,17 +52,17 @@ internal enum class Step(val title: Int, val body: Int) {
     MICROPHONE(R.string.step_mic_title, R.string.step_mic_body),
     NOTIFICATIONS(R.string.step_notif_title, R.string.step_notif_body),
     BATTERY(R.string.step_battery_title, R.string.step_battery_body),
-    PAIRING(R.string.step_pair_title, R.string.step_pair_body),
+    PAIRING(R.string.step_provider_title, R.string.step_provider_body),
     BUTTON(R.string.step_button_title, R.string.step_button_body),
     START(R.string.step_start_title, R.string.step_start_body),
 }
 
 internal enum class SetupAction {
-    BACK, NEXT, AGREE, DECLINE, ACCESSIBILITY, APP_INFO, MIC, NOTIFY, BATTERY, PAIR, TILE, ASSISTANT, START, HOME,
+    BACK, NEXT, AGREE, DECLINE, ACCESSIBILITY, APP_INFO, MIC, NOTIFY, BATTERY, PAIR, PROVIDER, TILE, ASSISTANT, START, HOME,
 }
 
 @Composable
-fun Onboarding(resumes: Int, onPair: () -> Unit, onDone: () -> Unit) {
+fun Onboarding(resumes: Int, onPair: () -> Unit, onProvider: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val tileLabel = stringResource(R.string.tile_label)
     val prefs = context.museDive.prefs
@@ -73,7 +74,8 @@ fun Onboarding(resumes: Int, onPair: () -> Unit, onDone: () -> Unit) {
         prefs.setupStep = Step.entries[index].name
     }
     var refresh by remember { mutableIntStateOf(0) }
-    val state = remember(resumes, refresh) { SetupState.read(context) }
+    val provider by prefs.provider.collectAsState()
+    val state = remember(resumes, refresh, provider) { SetupState.read(context) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
     BackHandler(index > 0) { move(if (state.agreed) index - 1 else 0) }
     SetupPage(Step.entries[index], state) { action ->
@@ -97,6 +99,7 @@ fun Onboarding(resumes: Int, onPair: () -> Unit, onDone: () -> Unit) {
             SetupAction.NOTIFY -> if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             SetupAction.BATTERY -> SettingsLinks.open(context, SettingsLinks.battery())
             SetupAction.PAIR -> onPair()
+            SetupAction.PROVIDER -> onProvider()
             SetupAction.TILE -> if (Build.VERSION.SDK_INT >= 33) {
                 context.getSystemService(StatusBarManager::class.java).requestAddTileService(
                     ComponentName(context, TalkTileService::class.java),
@@ -197,7 +200,11 @@ private fun StepControls(step: Step, act: (SetupAction) -> Unit) {
             ActionRow(stringResource(R.string.open_app_info), { act(SetupAction.APP_INFO) })
         }
         Step.BATTERY -> SetupKey(R.string.open_settings, SetupAction.BATTERY, act)
-        Step.PAIRING -> SetupKey(R.string.setup_pair_action, SetupAction.PAIR, act)
+        Step.PAIRING -> {
+            SetupKey(R.string.setup_pair_action, SetupAction.PAIR, act)
+            Spacer(Modifier.height(Space.s))
+            SetupKey(R.string.provider_openai, SetupAction.PROVIDER, act)
+        }
         Step.BUTTON -> {
             ActionRow(stringResource(R.string.open_settings), { act(SetupAction.ACCESSIBILITY) })
             if (Build.VERSION.SDK_INT >= 33) ActionRow(stringResource(R.string.add_tile), { act(SetupAction.TILE) })

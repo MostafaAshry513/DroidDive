@@ -68,7 +68,7 @@ class GadgetConnectionTest {
         assertEquals("mgst_fake", body.string("sdk_token"))
         assertEquals(listOf("fake-access-2" to "fake-refresh-2"), saved.map { it.accessToken to it.refreshToken })
         assertEquals("Bearer fake-access-2", http.seen[2].header("Authorization"))
-        assertEquals("musedive-android/0.1.0", http.seen[2].header("User-Agent"))
+        assertEquals("droiddive-android/0.1.0", http.seen[2].header("User-Agent"))
         assertEquals("1.0.0", http.seen[2].header("X-API-Version"))
         assertEquals("wss://hatch.metaaivm.com/v1/noise?vm_id=vm-a", opened.single().first)
         assertEquals("Bearer fake-vm-token", opened.single().second.toMap()["Authorization"])

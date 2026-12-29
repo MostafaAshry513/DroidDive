@@ -69,6 +69,6 @@ class TestTargetActivity : Activity() {
     }
 
     companion object {
-        const val TITLE = "MuseDive test target"
+        const val TITLE = "DroidDive test target"
     }
 }

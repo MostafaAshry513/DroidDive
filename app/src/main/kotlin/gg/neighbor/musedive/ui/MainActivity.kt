@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import gg.neighbor.musedive.ProviderMode
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.ui.theme.LocalPalette
 import gg.neighbor.musedive.ui.theme.MuseDiveTheme
@@ -58,27 +59,38 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Screen { SETUP, HOME, DETAILS, PAIRING }
+enum class Screen { SETUP, HOME, DETAILS, PAIRING, PROVIDER, CHAT }
 
 @Composable
 private fun Root(resumes: Int) {
     val context = LocalContext.current
     val holder = rememberSaveableStateHolder()
     val paired by context.museDive.pairing.paired.collectAsState()
+    val provider by context.museDive.prefs.provider.collectAsState()
     var refresh by remember { mutableIntStateOf(0) }
-    val setup = remember(resumes, refresh) { SetupState.read(context) }.copy(paired = paired)
+    val setup = remember(resumes, refresh, paired, provider) { SetupState.read(context) }
     var screen by rememberSaveable { mutableStateOf(if (setup.essentials && context.museDive.prefs.setupStep == null) Screen.HOME else Screen.SETUP) }
     var returnTo by rememberSaveable { mutableStateOf(Screen.HOME) }
-    BackHandler(enabled = screen == Screen.DETAILS || screen == Screen.PAIRING) {
-        screen = if (screen == Screen.PAIRING) returnTo else Screen.HOME
+    var providerInitialMode by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = screen == Screen.DETAILS || screen == Screen.PAIRING || screen == Screen.PROVIDER || screen == Screen.CHAT) {
+        screen = if (screen == Screen.DETAILS) Screen.HOME else returnTo
     }
     val openPair = {
         returnTo = screen
         screen = Screen.PAIRING
     }
+    val openProvider: (ProviderMode?) -> Unit = { mode ->
+        returnTo = screen
+        providerInitialMode = mode?.name
+        screen = Screen.PROVIDER
+    }
+    val openChat = {
+        returnTo = screen
+        screen = Screen.CHAT
+    }
     when (screen) {
         Screen.SETUP -> holder.SaveableStateProvider("guide") {
-            Onboarding(resumes, onPair = openPair, onDone = {
+            Onboarding(resumes, onPair = openPair, onProvider = { openProvider(ProviderMode.OPENAI) }, onDone = {
                 context.museDive.prefs.setupStep = null
                 holder.removeState("guide")
                 refresh++
@@ -86,9 +98,15 @@ private fun Root(resumes: Int) {
             })
         }
         Screen.HOME -> HomeScreen(setup, onDetails = { screen = Screen.DETAILS },
-            onSetup = { screen = Screen.SETUP }, onPair = openPair)
+            onSetup = { screen = Screen.SETUP },
+            onPair = openPair, onChat = openChat, onProvider = { openProvider(ProviderMode.OPENAI) })
         Screen.DETAILS -> DetailsScreen(setup, onBack = { screen = Screen.HOME },
-            onPair = openPair, onSetup = { screen = Screen.SETUP })
+            onPair = openPair, onSetup = { screen = Screen.SETUP }, onProvider = { openProvider(null) }, onChat = openChat)
         Screen.PAIRING -> PairingScreen(onBack = { screen = returnTo })
+        Screen.PROVIDER -> ProviderScreen(
+            initialMode = providerInitialMode?.let { runCatching { ProviderMode.valueOf(it) }.getOrNull() },
+            onBack = { screen = returnTo },
+        )
+        Screen.CHAT -> ChatScreen(onBack = { screen = returnTo })
     }
 }

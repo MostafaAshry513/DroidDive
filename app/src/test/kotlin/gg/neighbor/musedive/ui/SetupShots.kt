@@ -72,7 +72,7 @@ class SetupShots {
         compose.onNodeWithText("Windows").performClick()
         compose.onNodeWithText("muse-pair-windows", substring = true).assertExists()
         compose.onNodeWithText("Muse-Pair-Windows.zip", substring = true).assertExists()
-        compose.onNodeWithText("MuseDive", substring = true).assertExists()
+        compose.onNodeWithText("DroidDive", substring = true).assertExists()
         compose.capture("pair_win_step1")
         compose.onNodeWithText("Copy download link").performClick()
         compose.onNodeWithText("Link copied ✓").assertIsDisplayed()
@@ -91,7 +91,7 @@ class SetupShots {
         compose.onNodeWithText("Mac").performClick()
         compose.onNodeWithText("museearth.ai/download/muse-pair", substring = true).assertExists()
         compose.onNodeWithText("Muse-Pair-macOS.dmg", substring = true).assertExists()
-        compose.onNodeWithText("「MuseDive」", substring = true).assertExists()
+        compose.onNodeWithText("「DroidDive」", substring = true).assertExists()
         compose.capture("pair_mac_ja_step1")
         compose.onNodeWithText("ダウンロード URL をコピー").performClick()
         compose.onNodeWithText("コピーしました ✓").assertIsDisplayed()
@@ -104,6 +104,10 @@ class SetupShots {
     }
 
     @Test fun pairing() = compose.shoot("pairing") { PairingScreen {} }
+
+    @Test fun connectAiOptions() = compose.shoot("setup_connect_ai") {
+        SetupPage(Step.PAIRING, initial.copy(agreed = true)) {}
+    }
 
     @Test fun noMacHelp() = checkHelp("No Mac? Advanced setup", "Revoke")
 

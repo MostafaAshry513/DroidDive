@@ -10,11 +10,13 @@ import gg.neighbor.musedive.cue.Notifications
 data class HomeInputs(
     val essentials: Boolean, val stepsLeft: Int, val link: Link, val talk: TalkPhase,
     val paused: Boolean, val running: Boolean, val working: Boolean, val microphone: Boolean = true,
+    val openAi: Boolean = false,
 )
 
 enum class Primary(val label: Int) {
     TALK(R.string.home_talk), SEND(R.string.home_send), START(R.string.home_start),
     STOP(R.string.action_stop), RESUME(R.string.action_resume), SETUP(R.string.home_setup), PAIR(R.string.pair_title),
+    PAIR_AI(R.string.provider_title),
 }
 
 data class HomeModel(
@@ -26,7 +28,11 @@ data class HomeModel(
             val off = MuseLook(MuseMode.OFF)
             if (paused && essentials) return HomeModel(off, R.string.home_phase_paused, Primary.RESUME)
             if (running && working && talk == TalkPhase.IDLE) {
-                return HomeModel(MuseLook(MuseMode.THINKING, working = true), R.string.home_phase_working, Primary.STOP)
+                return HomeModel(
+                    MuseLook(MuseMode.THINKING, working = true),
+                    if (openAi) R.string.home_phase_working_ai else R.string.home_phase_working,
+                    Primary.STOP,
+                )
             }
             if (running && talk != TalkPhase.IDLE) {
                 val mode = when (talk) {
@@ -41,18 +47,23 @@ data class HomeModel(
                     else -> Primary.TALK
                 }
                 return HomeModel(MuseLook(mode, working && mode == MuseMode.THINKING),
-                    Notifications.talkText(talk), key, talking = true)
+                    Notifications.talkText(talk, openAi), key, talking = true)
             }
             if (!essentials) return HomeModel(off, R.string.home_phase_setup, Primary.SETUP)
             if (link == Link.PairAgain || link == Link.NotPaired) {
-                return HomeModel(MuseLook(MuseMode.ERROR), R.string.link_pair_again, Primary.PAIR, problem = true)
+                return HomeModel(
+                    MuseLook(MuseMode.ERROR),
+                    if (openAi) R.string.provider_not_configured else R.string.link_pair_again,
+                    if (openAi) Primary.PAIR_AI else Primary.PAIR,
+                    problem = true,
+                )
             }
             if (!running) return HomeModel(off, R.string.home_phase_off, Primary.START)
             if (!microphone) return HomeModel(off, R.string.talk_no_mic, Primary.SETUP)
             val ready = link == Link.Ready
             HomeModel(
                 MuseLook(if (ready) MuseMode.IDLE else MuseMode.BOOT),
-                if (ready) R.string.home_phase_ready else Notifications.linkText(link),
+                if (ready) R.string.home_phase_ready else Notifications.linkText(link, openAi),
                 Primary.TALK, stepsLeft.takeIf { it > 0 }, (link as? Link.Retrying)?.reason,
             )
         }

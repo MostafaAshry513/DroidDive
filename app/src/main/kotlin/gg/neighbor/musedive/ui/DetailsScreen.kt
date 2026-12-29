@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import gg.neighbor.musedive.AppStatus
+import gg.neighbor.musedive.ProviderMode
 import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.a11y.AppLauncher
@@ -48,7 +49,7 @@ import gg.neighbor.musedive.ui.theme.Space
 import gg.neighbor.musedive.ui.theme.StatusRow
 
 @Composable
-fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onSetup: () -> Unit) {
+fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onSetup: () -> Unit, onProvider: () -> Unit = {}, onChat: () -> Unit = {}) {
     val context = LocalContext.current
     val app = context.museDive
     val link by app.status.link.collectAsState()
@@ -57,6 +58,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
     val reply by app.status.reply.collectAsState()
     val hasTurn = heard.isNotBlank() || reply.isNotBlank()
     val policy by app.prefs.policy.collectAsState()
+    val provider by app.prefs.provider.collectAsState()
     val running by MuseLinkService.running.collectAsState()
     val apps = remember {
         AppLauncher(context).apps().filter { it.packageName != context.packageName }.sortedBy { it.label.lowercase() }
@@ -83,7 +85,13 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                 LanguagePicker()
                 SectionHeading("02", stringResource(R.string.details_link))
                 Module {
-                    Text(stringResource(if (policy.paused) R.string.link_paused else Notifications.linkText(link)),
+                    Text(stringResource(
+                        if (policy.paused) {
+                            if (provider.mode == ProviderMode.OPENAI) R.string.link_paused_ai else R.string.link_paused
+                        } else {
+                            Notifications.linkText(link, provider.mode == ProviderMode.OPENAI)
+                        },
+                    ),
                         style = MuseType.headline)
                     (link as? AppStatus.Link.Retrying)?.let {
                         Text(stringResource(R.string.link_retrying_reason, it.reason), style = MuseType.note)
@@ -106,13 +114,18 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     SetupLamp(R.string.setup_pairing, setup.paired)
                     ActionRow(stringResource(R.string.home_setup), onSetup, outward = false)
                     ActionRow(stringResource(R.string.pair_title), if (setup.agreed) onPair else onSetup, outward = false)
-                    if (setup.paired) Key(stringResource(R.string.details_forget), { confirm = true })
+                    ActionRow(stringResource(R.string.provider_title), onProvider, outward = false)
+                    ActionRow(stringResource(R.string.chat_title), onChat, outward = false)
+                    if (setup.paired && provider.mode == ProviderMode.MUSE) Key(stringResource(R.string.details_forget), { confirm = true })
                 }
                 if (hasTurn) {
                     SectionHeading("04", stringResource(R.string.details_last_turn))
                     Module {
                         if (heard.isNotBlank()) Text(stringResource(R.string.home_you, heard))
-                        if (reply.isNotBlank()) Text(stringResource(R.string.home_muse, reply))
+                        if (reply.isNotBlank()) Text(stringResource(
+                            if (provider.mode == ProviderMode.OPENAI) R.string.home_ai else R.string.home_muse,
+                            reply,
+                        ))
                     }
                 }
                 SectionHeading(if (hasTurn) "05" else "04", stringResource(R.string.details_commands))
