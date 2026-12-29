@@ -1,0 +1,7 @@
+<resources>
+    <string name="details_language">اللغة</string>
+    <string name="details_link">الاتصال</string>
+    <string name="details_last_turn">آخر محادثة</string>
+    <string name="details_confirm_forget">هل تريد نسيان هذا الاقتران؟ ستحتاج إلى الاقتران مرة أخرى لإعادة الاتصال.</string>
+    <string name="details_keep">الاحتفاظ بالاقتران</string>
+</resources>

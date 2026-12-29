@@ -1,0 +1,12 @@
+<resources>
+    <string name="home_phase_ready">جاهز للتحدث</string>
+    <string name="home_phase_setup">إعداد DroidDive</string>
+    <string name="home_phase_off">الرابط متوقف</string>
+    <string name="home_phase_paused">الوصول متوقف مؤقتًا</string>
+    <string name="home_phase_working">Muse يعمل</string>
+    <string name="home_phase_working_ai">الذكاء الاصطناعي يعمل</string>
+    <string name="home_send">إرسال</string>
+    <string name="home_start">جهّز وانتظر</string>
+    <string name="avatar_show">إظهار الصورة الرمزية</string>
+    <string name="avatar_hide">إخفاء الصورة الرمزية</string>
+</resources>

@@ -1,6 +1,6 @@
 # DroidDive for Android
 
-[日本語](README.ja.md)
+[日本語](README.ja.md) · [العربية](README.ar.md)
 
 Talk to Muse or any OpenAI API compatible model and let it use your Android phone. In Muse mode DroidDive registers
 the phone with your own Muse as a gadget ("DroidDive Android"); in OpenAI mode the phone runs the tool loop itself.
@@ -29,6 +29,7 @@ settings to stop control. Keep pairing files, SDK tokens and provider API keys p
 - **Streaming:** Chat Completions responses stream into the UI; voice replies stream sentence-by-sentence to TTS.
 - **Secure key storage:** the provider API key is encrypted with Android Keystore AES-256-GCM.
 - **No extra hardware:** no ESP32 board, keyboard extension or OCR service is needed.
+- **Localization:** English, Japanese and Arabic app and README files.
 
 ## How it works
 
@@ -129,6 +130,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the versioned list.
 - Added readable provider errors and tests for 401/429/5xx, network failures and malformed responses.
 - Renamed the project to **DroidDive** while preserving the existing Muse mode.
 - Added tests for streaming content, streamed tool-call arguments, model listing and provider settings.
+- Added Arabic app localization (`values-ar`) and [README.ar.md](README.ar.md); updated the Japanese README.
 
 ## Pair with Muse
 

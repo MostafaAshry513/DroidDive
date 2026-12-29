@@ -58,6 +58,13 @@ class DetailsShots {
         compose.onNodeWithText("日本語").assertIsSelected()
     }
 
+    @Config(qualifiers = "+ar")
+    @Test fun detailsArabic() {
+        compose.shoot("details_ar") { DetailsScreen(setup, {}, {}, {}) }
+        compose.onNodeWithText("اللغة").assertIsDisplayed()
+        compose.onNodeWithText("العربية").assertIsSelected()
+    }
+
     @Config(qualifiers = "+ja")
     @Test fun englishFirstLaunchThenRespectSystemChoice() {
         val app = RuntimeEnvironment.getApplication()
@@ -83,5 +90,7 @@ class DetailsShots {
         assertEquals("Language", Language.wrap(app).getString(gg.neighbor.musedive.R.string.details_language))
         Language.choose(app, "ja")
         assertEquals("言語", Language.wrap(app).getString(gg.neighbor.musedive.R.string.details_language))
+        Language.choose(app, "ar")
+        assertEquals("اللغة", Language.wrap(app).getString(gg.neighbor.musedive.R.string.details_language))
     }
 }

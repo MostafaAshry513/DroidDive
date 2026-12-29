@@ -191,7 +191,7 @@
     <string name="provider_stt_model">音声認識モデル</string>
     <string name="provider_vision">スクリーンショットをモデルに送る</string>
     <string name="provider_system_prompt">追加のシステム指示（任意）</string>
-    <string name="provider_key_note">API キーは DroidDive の非公開アプリ設定に保存されます。キー不要のローカルサーバーでは空欄にします。</string>
+    <string name="provider_key_note">API キーは Android Keystore で暗号化されます。キー不要のローカルサーバーでは空欄にします。</string>
     <string name="provider_test">テスト</string>
     <string name="provider_test_ok">接続済み: %1$s</string>
     <string name="provider_save">保存</string>

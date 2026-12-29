@@ -191,7 +191,7 @@
     <string name="provider_stt_model">Speech-to-text model</string>
     <string name="provider_vision">Send screenshots to the model</string>
     <string name="provider_system_prompt">Extra system instructions (optional)</string>
-    <string name="provider_key_note">The API key is stored in DroidDive\'s private app preferences. Leave it blank for local servers that need no key.</string>
+    <string name="provider_key_note">The API key is encrypted with Android Keystore. Leave it blank for local servers that need no key.</string>
     <string name="provider_test">Test</string>
     <string name="provider_test_ok">Connected: %1$s</string>
     <string name="provider_save">Save</string>

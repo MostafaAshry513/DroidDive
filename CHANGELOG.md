@@ -11,3 +11,4 @@
 - Added readable provider errors for 401/429/5xx, network failures and malformed responses.
 - Added tests for streaming content, streamed tool-call arguments, model listing, provider errors and Keystore-backed settings.
 - Renamed the project and fork to DroidDive while preserving Muse mode.
+- Added Arabic app localization and README files; expanded the Japanese README.
