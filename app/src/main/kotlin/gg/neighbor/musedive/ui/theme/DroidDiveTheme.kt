@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /** Text styles. Short English labels on the panel are lowercase monospace and stay English in every language. */
-object MuseType {
+object DroidType {
     val title = TextStyle(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
     val phase = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold)
     val headline = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -33,7 +33,7 @@ object MuseType {
 }
 
 @Composable
-fun MuseDiveTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun DroidDiveTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val palette = if (dark) Palette.Dark else Palette.Light
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
     val colors = scheme.copy(
@@ -59,14 +59,14 @@ fun MuseDiveTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
         error = Signal.stop,
     )
     val type = Typography(
-        headlineMedium = MuseType.title,
-        titleLarge = MuseType.phase,
-        titleMedium = MuseType.headline,
-        bodyLarge = MuseType.body,
-        bodyMedium = MuseType.note,
-        bodySmall = MuseType.small,
-        labelLarge = MuseType.button,
-        labelMedium = MuseType.mono,
+        headlineMedium = DroidType.title,
+        titleLarge = DroidType.phase,
+        titleMedium = DroidType.headline,
+        bodyLarge = DroidType.body,
+        bodyMedium = DroidType.note,
+        bodySmall = DroidType.small,
+        labelLarge = DroidType.button,
+        labelMedium = DroidType.mono,
     )
     CompositionLocalProvider(LocalPalette provides palette) {
         MaterialTheme(colorScheme = colors, typography = type) {

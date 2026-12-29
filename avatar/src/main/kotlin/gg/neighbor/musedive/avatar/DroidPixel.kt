@@ -10,7 +10,7 @@ import java.io.File
  * avatar/README.md). Two instances: LIVE animates, STILL paints portraits without disturbing LIVE's colour blend.
  * When the build could not fetch the renderer, [available] is false and nothing is drawn.
  */
-object MusePixel {
+object DroidPixel {
     const val SIZE = 64
 
     enum class Renderer { LIVE, STILL, OVERLAY }
@@ -22,7 +22,7 @@ object MusePixel {
 
     /** One frame into [out] (SIZE × SIZE, ARGB, transparent background for OVERLAY). False when there is no renderer. */
     @Synchronized
-    fun render(renderer: Renderer, pose: MusePose, out: IntArray): Boolean {
+    fun render(renderer: Renderer, pose: DroidPose, out: IntArray): Boolean {
         require(out.size >= SIZE * SIZE)
         if (!available) return false
         nativeRender(
@@ -33,8 +33,8 @@ object MusePixel {
     }
 
     /** The mode's accent as 0xRRGGBB, the colour the gadget's lamp shows; null without the renderer. */
-    fun accent(mode: MuseMode, working: Boolean): Int? =
-        if (available) nativeAccent(mode.ordinal, working && mode == MuseMode.THINKING) else null
+    fun accent(mode: DroidMode, working: Boolean): Int? =
+        if (available) nativeAccent(mode.ordinal, working && mode == DroidMode.THINKING) else null
 
     private fun load(): Boolean = runCatching {
         val host = System.getProperty(HOST_LIBRARY_PROPERTY)
@@ -66,25 +66,25 @@ object MusePixel {
 }
 
 /** Portraits per look, painted once. */
-internal object MuseStills {
-    private val cache = HashMap<Pair<MuseLook, Boolean>, IntArray>()
+internal object DroidStills {
+    private val cache = HashMap<Pair<DroidLook, Boolean>, IntArray>()
 
     @Synchronized
-    fun frame(look: MuseLook, happy: Boolean): IntArray? {
-        if (!MusePixel.available) return null
+    fun frame(look: DroidLook, happy: Boolean): IntArray? {
+        if (!DroidPixel.available) return null
         val key = look.copy(level = null) to happy
         cache[key]?.let { return it }
-        val pose = MusePose.still(look, if (happy) 1f else 0f)
-        val out = IntArray(MusePixel.SIZE * MusePixel.SIZE)
+        val pose = DroidPose.still(look, if (happy) 1f else 0f)
+        val out = IntArray(DroidPixel.SIZE * DroidPixel.SIZE)
         // The renderer blends its colours over time: 2.4 s of frames lets a portrait settle on its mode's palette.
         for (back in SETTLE_FRAMES downTo 0) {
             val shift = back * FRAME_S
-            MusePixel.render(MusePixel.Renderer.STILL, pose.copy(time = pose.time - shift, modeTime = pose.modeTime - shift), out)
+            DroidPixel.render(DroidPixel.Renderer.STILL, pose.copy(time = pose.time - shift, modeTime = pose.modeTime - shift), out)
         }
         cache[key] = out
         return out
     }
 
     private const val SETTLE_FRAMES = 60
-    private const val FRAME_S = 1f / MuseClock.FPS
+    private const val FRAME_S = 1f / DroidClock.FPS
 }

@@ -57,7 +57,7 @@
     <string name="step_count">Step %1$d of %2$d</string>
 
     <string name="step_welcome_title">Welcome to DroidDive</string>
-    <string name="step_welcome_body">Ask Muse to use this phone for you. Your own Muse can read the screen, tap, type and open apps when you ask.</string>
+    <string name="step_welcome_body">Ask your AI to use this phone for you. Your AI can read the screen, tap, type and open apps when you ask.</string>
     <string name="step_disclosure_title">What DroidDive reads, and why</string>
     <string name="step_disclosure_body">DroidDive uses Android\'s accessibility service to do what you ask your selected AI to do on this phone.\n\n• What it reads: the text and positions of what is on your screen, a screenshot when the AI asks to see it, and the text you ask it to type.\n\n• Why: so your selected AI can carry out your request on this phone.\n\n• Where it goes: over the internet to your Muse on Meta\'s servers (Muse mode) or the OpenAI API compatible provider you configure, and only for the command that needs it. In Muse mode the latest screenshot is also kept as a file in your Muse (gadget-data/android-screen.jpg) until the next one replaces it. DroidDive itself stores no screen content and shares nothing with anyone else. Password fields are never read.\n\n• On this phone: if the AI presses the screenshot key, Android saves that screenshot to your photos like any other.\n\n• How to stop: Pause in Details or the notification, Stop while the AI is working, or turn DroidDive off in Settings › Accessibility.</string>
     <string name="step_a11y_title">Turn on DroidDive in Accessibility</string>
@@ -66,24 +66,24 @@
     <string name="step_mic_title">Microphone</string>
     <string name="step_mic_body">Tap Allow and choose “While using the app”. DroidDive starts listening only when you press Talk.</string>
     <string name="step_notif_title">Notifications</string>
-    <string name="step_notif_body">Allow notifications to see when Muse is working. You can pause access or talk to Muse from the notification.</string>
+    <string name="step_notif_body">Allow notifications to see when the AI is working. You can pause access or talk to the AI from the notification.</string>
     <string name="step_battery_title">Keep running in the background</string>
     <string name="step_battery_body">To stay connected while the screen is off, switch the list to “All apps”, choose DroidDive, then select “Don\'t optimise” or “Unrestricted”. This may use more battery.</string>
     <string name="step_pair_title">Pair with Muse</string>
     <string name="step_pair_body">Choose Mac or Windows to scan a Muse Pair QR code. USB, Bluetooth and file import are also available.</string>
-    <string name="step_button_title">Your Muse avatar</string>
-    <string name="step_button_body">Tap Muse to talk. Hold to hide. Drag to either edge to tuck Muse away, then tap the face to bring it back. Use the MUSE Quick Settings tile to show or hide the avatar.</string>
+    <string name="step_button_title">Your AI avatar</string>
+    <string name="step_button_body">Tap the avatar to talk. Hold to hide. Drag to either edge to tuck it away, then tap the face to bring it back. Use the DROID Quick Settings tile to show or hide the avatar.</string>
     <string name="add_tile">Add Quick Settings tile</string>
     <string name="assistant_body">Optional: choose DroidDive as the digital assistant app to start talking by holding the power or Home button. Not every phone lists it.</string>
     <string name="assistant_settings">Open default apps</string>
     <string name="step_start_title">Start</string>
-    <string name="step_start_body">Start the link. DroidDive stays connected so Muse can use this phone when you ask.</string>
+    <string name="step_start_body">Start the link. DroidDive stays connected so the AI can use this phone when you ask.</string>
     <string name="start">Start</string>
 
     <string name="home_talk">Talk</string>
     <string name="home_details">Details</string>
     <string name="home_setup">Setup</string>
-    <string name="home_pause">Pause Muse\'s access</string>
+    <string name="home_pause">Pause AI access</string>
     <string name="home_running">Link running</string>
     <string name="home_you">You: %1$s</string>
     <string name="home_muse">Muse: %1$s</string>
@@ -149,7 +149,7 @@
     <string name="pair_ble_token_invalid">That does not look like an SDK token (it starts with mgst_).</string>
     <string name="pair_ble_permission">Allow Nearby devices for Bluetooth pairing.</string>
     <string name="setup_later_title">Finish setup later</string>
-    <string name="setup_later_body">Before Muse can use this phone, turn on Accessibility and pair with Muse. You can return to setup from Home.</string>
+    <string name="setup_later_body">Before the AI can use this phone, turn on Accessibility and connect an AI provider. You can return to setup from Home.</string>
     <string name="setup_home">Go to Home</string>
     <string name="setup_restricted_title">Switch greyed out?</string>
     <string name="setup_denied">No prompt? Open App info to review permissions and notifications.</string>

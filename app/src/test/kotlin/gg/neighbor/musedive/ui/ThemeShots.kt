@@ -14,16 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
-import gg.neighbor.musedive.avatar.MuseAvatar
-import gg.neighbor.musedive.avatar.MuseLook
-import gg.neighbor.musedive.avatar.MuseMode
-import gg.neighbor.musedive.avatar.museAccent
+import gg.neighbor.musedive.avatar.DroidAvatar
+import gg.neighbor.musedive.avatar.DroidLook
+import gg.neighbor.musedive.avatar.DroidMode
+import gg.neighbor.musedive.avatar.droidAccent
 import gg.neighbor.musedive.ui.theme.DisplayPanel
 import gg.neighbor.musedive.ui.theme.DisplayStrip
 import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.Lamp
 import gg.neighbor.musedive.ui.theme.Module
-import gg.neighbor.musedive.ui.theme.MuseType
+import gg.neighbor.musedive.ui.theme.DroidType
 import gg.neighbor.musedive.ui.theme.NumberChip
 import gg.neighbor.musedive.ui.theme.SectionHeading
 import gg.neighbor.musedive.ui.theme.Signal
@@ -51,10 +51,10 @@ class ThemeShots {
     @Composable
     private fun Parts() {
         Column(Modifier.padding(Space.side), verticalArrangement = Arrangement.spacedBy(Space.l)) {
-            val look = MuseLook(MuseMode.IDLE)
+            val look = DroidLook(DroidMode.IDLE)
             DisplayPanel(Modifier.fillMaxWidth()) {
-                MuseAvatar(look, Modifier.fillMaxWidth(0.62f).aspectRatio(1f).padding(top = Space.l))
-                DisplayStrip(look, museAccent(look) ?: Signal.done, "muse", Modifier.padding(Space.l))
+                DroidAvatar(look, Modifier.fillMaxWidth(0.62f).aspectRatio(1f).padding(top = Space.l))
+                DisplayStrip(look, droidAccent(look) ?: Signal.done, "muse", Modifier.padding(Space.l))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
                 Key("Details", {})
@@ -66,11 +66,11 @@ class ThemeShots {
             Module {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     NumberChip(3)
-                    Text("accessibility", style = MuseType.mono)
+                    Text("accessibility", style = DroidType.mono)
                     Lamp(Signal.done, lit = true)
                     Lamp(Color.Unspecified, lit = false)
                 }
-                Text("Turn on MuseDive in Accessibility", style = MuseType.headline)
+                Text("Turn on DroidDive in Accessibility", style = DroidType.headline)
                 StatusRow("Microphone", ok = true, value = "Allowed", onOff = "On")
                 StatusRow("Pairing", ok = false, value = "Not yet", onOff = "Off", raw = "last problem: timeout")
             }

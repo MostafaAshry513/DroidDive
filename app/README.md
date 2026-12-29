@@ -18,7 +18,7 @@ Package `gg.neighbor.musedive` under `src/main/kotlin/gg/neighbor/musedive/`:
 | `a11y/GestureDriver.kt`, `GlobalKeys.kt` | Click actions and gestures; global actions and key names |
 | `a11y/TextEntry.kt` | Set text, paste, input-method commit, Enter |
 | `a11y/AppLauncher.kt`, `Screenshotter.kt` | Launcher apps and launching; JPEG screenshots (Android 11+) |
-| `link/MuseLinkService.kt` | Foreground service: Muse link or local OpenAI agent, reconnection, command dispatcher, talk controller, notification |
+| `link/DroidLinkService.kt` | Foreground service: Muse link or local OpenAI agent, reconnection, command dispatcher, talk controller, notification |
 | `link/OkHttpLink.kt` | WebSocket and HTTPS for core's link interfaces; longer-timeout client for model turns |
 | `link/PairingStore.kt` | Pairing record encrypted with an Android Keystore AES-GCM key |
 | `talk/TalkController.kt`, `TalkTrigger.kt`, `TalkBackend.kt` | One voice turn (record → selected mind → spoken replies), the backend seam, and the press rules |

@@ -46,7 +46,7 @@ fun Key(
     modifier: Modifier = Modifier,
     fill: Color? = null,
     enabled: Boolean = true,
-    style: TextStyle = MuseType.keySmall,
+    style: TextStyle = DroidType.keySmall,
     content: @Composable RowScope.() -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -92,5 +92,5 @@ fun Key(
     modifier: Modifier = Modifier,
     fill: Color? = null,
     enabled: Boolean = true,
-    style: TextStyle = MuseType.keySmall,
+    style: TextStyle = DroidType.keySmall,
 ) = Key(onClick, modifier, fill, enabled, style) { Text(text, textAlign = TextAlign.Center) }

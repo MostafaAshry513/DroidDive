@@ -14,18 +14,18 @@ import gg.neighbor.musedive.R
 import gg.neighbor.musedive.core.command.CommandListener
 import gg.neighbor.musedive.core.cue.FinishNotice
 import gg.neighbor.musedive.core.cue.WorkCue
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 
 /**
  * "Muse is working…" while Muse acts on the phone, then a short notice with a sound when it has finished: Muse's
- * own last words, or "Done ✓" / "Stopped ✕" (DESIGN.md 9). In front of MuseDive itself, an in-app banner instead.
+ * own last words, or "Done ✓" / "Stopped ✕" (DESIGN.md 9). In front of DroidDive itself, an in-app banner instead.
  */
 class WorkNotifier(private val context: Context) : CommandListener {
     private val cue = WorkCue()
     private var atWork = 0
     private val lock = Any()
     private val manager = context.getSystemService(NotificationManager::class.java)
-    private val status = context.museDive.status
+    private val status = context.droidDive.status
 
     init {
         // A restarted service has a new cue even if the process survived.
@@ -42,7 +42,7 @@ class WorkNotifier(private val context: Context) : CommandListener {
         status.working.value = true
         if (began && canNotify()) {
             manager.cancel(Notifications.ID_RESULT)
-            manager.notify(Notifications.ID_WORK, Notifications.working(context, context.museDive.prefs.useOpenAi))
+            manager.notify(Notifications.ID_WORK, Notifications.working(context, context.droidDive.prefs.useOpenAi))
         }
     }
 
@@ -63,7 +63,7 @@ class WorkNotifier(private val context: Context) : CommandListener {
             result
         }
         if (!WorkCue.maySound(status.talk.value)) return
-        val openAi = context.museDive.prefs.useOpenAi
+        val openAi = context.droidDive.prefs.useOpenAi
         val (title, body) = when (val content = FinishNotice.content(event.ok, event.reply)) {
             is FinishNotice.Content.Reply -> context.getString(
                 if (openAi) R.string.result_reply_title_ai else R.string.result_reply_title,

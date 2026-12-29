@@ -10,14 +10,14 @@ import android.view.WindowManager.LayoutParams as Params
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.avatar.*
 import gg.neighbor.musedive.core.cue.TalkPhase
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.talk.TalkTrigger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-internal class MuseCompanion(private val service: PilotAccessibilityService) : View(service) {
-    private val app = service.museDive
+internal class DroidCompanion(private val service: PilotAccessibilityService) : View(service) {
+    private val app = service.droidDive
     private val wm = service.getSystemService(WindowManager::class.java)
     private val display = DisplayInfo(service)
     private val position = service.getSharedPreferences("avatar_position", Context.MODE_PRIVATE)
@@ -48,7 +48,7 @@ internal class MuseCompanion(private val service: PilotAccessibilityService) : V
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
         })
-        val allowed = combine(app.prefs.agreed, app.pairing.paired, MuseLinkService.running,
+        val allowed = combine(app.prefs.agreed, app.pairing.paired, DroidLinkService.running,
             app.status.appInFront, app.prefs.policy) { agreed, paired, running, front, policy ->
             agreed && paired && running && !front && !policy.paused
         }
@@ -70,19 +70,19 @@ internal class MuseCompanion(private val service: PilotAccessibilityService) : V
         if (parent != null) wm.removeViewImmediate(this)
     }
 
-    private var look = MuseLook(MuseMode.IDLE)
+    private var look = DroidLook(DroidMode.IDLE)
     fun update(allowed: Boolean, resident: Boolean, phase: TalkPhase, working: Boolean) {
         val active = phase != TalkPhase.IDLE
         if (!resident && tucked) setTucked(false)
         if (!active || resident) suppressed = false
-        if (!allowed || suppressed || (!resident && !active) || !MusePixel.available) return hide()
+        if (!allowed || suppressed || (!resident && !active) || !DroidPixel.available) return hide()
         peeking = tucked && !active
-        look = MuseLook(when (phase) {
-            TalkPhase.IDLE -> if (working) MuseMode.THINKING else MuseMode.IDLE
-            TalkPhase.PREPARING -> MuseMode.BOOT
-            TalkPhase.LISTENING -> MuseMode.LISTENING
-            TalkPhase.ANSWERING -> MuseMode.SPEAKING
-            else -> MuseMode.THINKING
+        look = DroidLook(when (phase) {
+            TalkPhase.IDLE -> if (working) DroidMode.THINKING else DroidMode.IDLE
+            TalkPhase.PREPARING -> DroidMode.BOOT
+            TalkPhase.LISTENING -> DroidMode.LISTENING
+            TalkPhase.ANSWERING -> DroidMode.SPEAKING
+            else -> DroidMode.THINKING
         }, working)
         contentDescription = service.getString(when {
             peeking -> R.string.avatar_show
@@ -183,7 +183,7 @@ internal class MuseCompanion(private val service: PilotAccessibilityService) : V
                     removeCallbacks(longPress)
                     if (moving) {
                         val edge = event.rawX <= dp(28) || event.rawX >= display.sizePx().x - dp(28)
-                        setTucked(edge && look.mode == MuseMode.IDLE)
+                        setTucked(edge && look.mode == DroidMode.IDLE)
                         refresh()
                     } else performClick()
                 }
@@ -198,14 +198,14 @@ internal class MuseCompanion(private val service: PilotAccessibilityService) : V
 
     private val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
     private val pixels = IntArray(4096)
-    private val clock = MuseClock()
+    private val clock = DroidClock()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = false }
     private val lamp = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dest = Rect()
     override fun onDraw(canvas: Canvas) {
         val side = width.toFloat()
         val pose = clock.pose(look, SystemClock.uptimeMillis() / 1000.0)
-        if (MusePixel.render(MusePixel.Renderer.OVERLAY, pose, pixels)) {
+        if (DroidPixel.render(DroidPixel.Renderer.OVERLAY, pose, pixels)) {
             bitmap.setPixels(pixels, 0, 64, 0, 0, 64, 64)
             val inset = width / 12
             dest.set(inset, inset, width - inset, width - inset)
@@ -216,10 +216,10 @@ internal class MuseCompanion(private val service: PilotAccessibilityService) : V
             canvas.drawBitmap(bitmap, null, dest, paint)
         }
         // The SDK supplies RGB only. Keep lamp alpha independent of subsequent bitmap frames.
-        lamp.color = Color.BLACK or (MusePixel.accent(look.mode, look.working) ?: Color.WHITE)
+        lamp.color = Color.BLACK or (DroidPixel.accent(look.mode, look.working) ?: Color.WHITE)
         if (!peeking) canvas.drawCircle(side / 2, side * .93f, side * .025f, lamp)
         if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
-            postInvalidateDelayed(if (look.mode == MuseMode.IDLE) 150L else 40L)
+            postInvalidateDelayed(if (look.mode == DroidMode.IDLE) 150L else 40L)
         }
     }
 }

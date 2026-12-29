@@ -15,7 +15,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.captureRoboImage
 import gg.neighbor.musedive.ui.theme.LocalPalette
-import gg.neighbor.musedive.ui.theme.MuseDiveTheme
+import gg.neighbor.musedive.ui.theme.DroidDiveTheme
 
 /**
  * Screens rendered on the JVM for people to look at (not compared against stored images):
@@ -39,7 +39,7 @@ object Shots {
 fun ComposeContentTestRule.shoot(name: String, content: @Composable () -> Unit) {
     Shots.holdStill()
     setContent {
-        MuseDiveTheme {
+        DroidDiveTheme {
             Box(Modifier.fillMaxSize().background(LocalPalette.current.paper)) { content() }
         }
     }

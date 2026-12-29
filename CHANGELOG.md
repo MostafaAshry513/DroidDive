@@ -12,3 +12,4 @@
 - Added tests for streaming content, streamed tool-call arguments, model listing, provider errors and Keystore-backed settings.
 - Renamed the project and fork to DroidDive while preserving Muse mode.
 - Added Arabic app localization and README files; expanded the Japanese README.
+- Made generic UI copy AI-first and renamed app/avatar classes from MuseDive/Muse to DroidDive/Droid.

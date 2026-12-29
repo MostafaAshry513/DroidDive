@@ -7,11 +7,11 @@ package gg.neighbor.musedive.avatar
  * Turns looks into poses at the gadget's frame rate: one pose per 1/25 s, the time spent in the current mode,
  * and a short hop after [cheer].
  */
-class MuseClock {
-    private var mode: MuseMode? = null
+class DroidClock {
+    private var mode: DroidMode? = null
     private var since = 0.0
     private var pulse = Double.NEGATIVE_INFINITY
-    private var previous: Pair<Double, MusePose>? = null
+    private var previous: Pair<Double, DroidPose>? = null
 
     fun hasFrame(time: Double): Boolean = previous?.let { slot(it.first) == slot(time) } ?: false
 
@@ -21,19 +21,19 @@ class MuseClock {
         previous = null
     }
 
-    fun pose(look: MuseLook, time: Double): MusePose {
+    fun pose(look: DroidLook, time: Double): DroidPose {
         previous?.let { (at, pose) -> if (slot(at) == slot(time)) return pose }
         if (mode != look.mode) {
             mode = look.mode
             since = time
         }
-        val pose = MusePose(
+        val pose = DroidPose(
             mode = look.mode,
             time = time.toFloat(),
-            modeTime = (time - since).toFloat() + MusePose.headStart(look.mode),
-            level = MusePose.levelIn(look, time),
+            modeTime = (time - since).toFloat() + DroidPose.headStart(look.mode),
+            level = DroidPose.levelIn(look, time),
             happy = (1 - (time - pulse) / HAPPY_S).coerceIn(0.0, 1.0).toFloat(),
-            working = MusePose.worksIn(look),
+            working = DroidPose.worksIn(look),
         )
         previous = time to pose
         return pose

@@ -57,7 +57,7 @@
     <string name="step_count">%1$d / %2$d</string>
 
     <string name="step_welcome_title">DroidDive へようこそ</string>
-    <string name="step_welcome_body">このスマホでやりたいことを、あなたの Muse に話しかけてみましょう。頼んだときに、Muse が画面を読み、タップや文字入力、アプリの起動を代わりに行います。</string>
+    <string name="step_welcome_body">このスマホでやりたいことを、AI に話しかけてみましょう。頼んだときに、選択した AI が画面を読み、タップや文字入力、アプリの起動を代わりに行います。</string>
     <string name="step_disclosure_title">DroidDive が読むもの、その理由</string>
     <string name="step_disclosure_body">DroidDive は、あなたが選択した AI に頼んだことをこの電話で行うために、Android のユーザー補助（アクセシビリティ）サービスを使います。\n\n• 読むもの: 画面に出ている文字とその位置、AI が見たいときのスクリーンショット、入力を頼まれた文字。\n\n• 理由: 選択した AI があなたの頼みをこの電話で実行するため。\n\n• 送り先: インターネット経由で、Meta のサーバー上の Muse（Muse モード）または設定した OpenAI API 互換プロバイダーに、その指示に必要なときだけ。Muse モードでは、最新のスクリーンショット 1 枚は、次に撮るまで Muse のファイル（gadget-data/android-screen.jpg）に残ります。DroidDive 自身は画面の内容を保存せず、ほかの誰とも共有しません。パスワード欄は読みません。\n\n• この電話に残るもの: AI がスクリーンショットのキーを押したときは、ふつうのスクリーンショットと同じく写真に保存されます。\n\n• 止め方: 「くわしく」や通知から一時停止、操作中の「止める」、または 設定 › ユーザー補助 で DroidDive をオフにします。</string>
     <string name="step_a11y_title">ユーザー補助で DroidDive をオンにする</string>
@@ -66,24 +66,24 @@
     <string name="step_mic_title">マイク</string>
     <string name="step_mic_body">「許可する」を押し、「アプリの使用中のみ」を選びます。「話す」を押したときだけ録音が始まります。</string>
     <string name="step_notif_title">通知</string>
-    <string name="step_notif_body">通知を許可すると、Muse が操作中かどうかがわかります。通知から一時停止したり、話しかけたりできます。</string>
+    <string name="step_notif_body">通知を許可すると、AI が操作中かどうかがわかります。通知から一時停止したり、話しかけたりできます。</string>
     <string name="step_battery_title">裏でも動き続けるようにする</string>
     <string name="step_battery_body">画面を消しても接続を保つには、一覧を「すべてのアプリ」に切り替えて DroidDive を選び、「最適化しない」または「制限なし」にします。電池の消費が増えることがあります。</string>
     <string name="step_pair_title">Muse とペアリング</string>
     <string name="step_pair_body">Mac または Windows を選び、Muse Pair の QR コードを読み取ります。USB・Bluetooth・ファイルでも接続できます。</string>
-    <string name="step_button_title">MUSEの使い方</string>
-    <string name="step_button_body">タップで話す、長押しで非表示。左右の端までドラッグすると顔だけが残り、タップで戻ります。クイック設定の「MUSE」で表示を切り替えられます。</string>
+    <string name="step_button_title">AI のアバター</string>
+    <string name="step_button_body">タップで話す、長押しで非表示。左右の端までドラッグすると顔だけが残り、タップで戻ります。クイック設定の「DROID」で表示を切り替えられます。</string>
     <string name="add_tile">クイック設定にタイルを追加</string>
     <string name="assistant_body">任意: DroidDive をデジタルアシスタントアプリに選ぶと、電源ボタンやホームボタンの長押しで話しかけられます。機種によっては一覧に出ません。</string>
     <string name="assistant_settings">デフォルトのアプリを開く</string>
     <string name="step_start_title">開始</string>
-    <string name="step_start_body">接続を始めます。DroidDive はつながったままになり、頼んだときに Muse がこの電話を使えます。</string>
+    <string name="step_start_body">接続を始めます。DroidDive はつながったままになり、頼んだときに AI がこの電話を使えます。</string>
     <string name="start">開始</string>
 
     <string name="home_talk">話す</string>
     <string name="home_details">くわしく</string>
     <string name="home_setup">設定の手順</string>
-    <string name="home_pause">Muse の操作を一時停止</string>
+    <string name="home_pause">AI の操作を一時停止</string>
     <string name="home_running">接続を続ける</string>
     <string name="home_you">あなた: %1$s</string>
     <string name="home_muse">Muse: %1$s</string>
@@ -149,7 +149,7 @@
     <string name="pair_ble_token_invalid">SDK トークンではないようです（mgst_ で始まります）。</string>
     <string name="pair_ble_permission">Bluetooth ペアリングには「付近のデバイス」の許可が必要です。</string>
     <string name="setup_later_title">残りの設定はあとから</string>
-    <string name="setup_later_body">Muse がこのスマホを操作するには、ユーザー補助とペアリングが必要です。ホームから残りの設定を進められます。</string>
+    <string name="setup_later_body">AI がこのスマホを操作するには、ユーザー補助と AI プロバイダーの接続が必要です。ホームから残りの設定を進められます。</string>
     <string name="setup_home">ホームへ</string>
     <string name="setup_restricted_title">スイッチが押せないとき</string>
     <string name="setup_denied">確認画面が出ないときは、アプリ情報で権限や通知を確認してください。</string>

@@ -30,20 +30,20 @@ import kotlin.math.floor
  * of the look instead. Bump [cheers] to make Muse hop.
  */
 @Composable
-fun MuseAvatar(look: MuseLook, modifier: Modifier = Modifier, still: Boolean = false, cheers: Int = 0) {
-    val frozen = !MusePixel.available || still || !ValueAnimator.areAnimatorsEnabled()
-    val bitmap = remember { Bitmap.createBitmap(MusePixel.SIZE, MusePixel.SIZE, Bitmap.Config.ARGB_8888) }
+fun DroidAvatar(look: DroidLook, modifier: Modifier = Modifier, still: Boolean = false, cheers: Int = 0) {
+    val frozen = !DroidPixel.available || still || !ValueAnimator.areAnimatorsEnabled()
+    val bitmap = remember { Bitmap.createBitmap(DroidPixel.SIZE, DroidPixel.SIZE, Bitmap.Config.ARGB_8888) }
     val image = remember(bitmap) { bitmap.asImageBitmap() }
-    val pixels = remember { IntArray(MusePixel.SIZE * MusePixel.SIZE) }
+    val pixels = remember { IntArray(DroidPixel.SIZE * DroidPixel.SIZE) }
     var shown by remember { mutableIntStateOf(0) }
     val current by rememberUpdatedState(look)
-    val clock = remember { MuseClock() }
+    val clock = remember { DroidClock() }
 
     if (frozen) {
-        val portrait = remember(look.copy(level = null)) { MuseStills.frame(look, happy = false) }
+        val portrait = remember(look.copy(level = null)) { DroidStills.frame(look, happy = false) }
         LaunchedEffect(portrait) {
             if (portrait == null) return@LaunchedEffect
-            bitmap.setPixels(portrait, 0, MusePixel.SIZE, 0, 0, MusePixel.SIZE, MusePixel.SIZE)
+            bitmap.setPixels(portrait, 0, DroidPixel.SIZE, 0, 0, DroidPixel.SIZE, DroidPixel.SIZE)
             shown++
         }
     } else {
@@ -54,8 +54,8 @@ fun MuseAvatar(look: MuseLook, modifier: Modifier = Modifier, still: Boolean = f
             while (true) {
                 val time = withFrameNanos { it } / NANOS
                 if (clock.hasFrame(time)) continue
-                if (MusePixel.render(MusePixel.Renderer.LIVE, clock.pose(current, time), pixels)) {
-                    bitmap.setPixels(pixels, 0, MusePixel.SIZE, 0, 0, MusePixel.SIZE, MusePixel.SIZE)
+                if (DroidPixel.render(DroidPixel.Renderer.LIVE, clock.pose(current, time), pixels)) {
+                    bitmap.setPixels(pixels, 0, DroidPixel.SIZE, 0, 0, DroidPixel.SIZE, DroidPixel.SIZE)
                     shown++
                 }
             }
@@ -65,11 +65,11 @@ fun MuseAvatar(look: MuseLook, modifier: Modifier = Modifier, still: Boolean = f
     Canvas(modifier) {
         drawRect(Color.Black)
         if (shown == 0) return@Canvas
-        val cell = floor(minOf(size.width, size.height) / MusePixel.SIZE).coerceAtLeast(1f)
-        val side = (cell * MusePixel.SIZE).toInt()
+        val cell = floor(minOf(size.width, size.height) / DroidPixel.SIZE).coerceAtLeast(1f)
+        val side = (cell * DroidPixel.SIZE).toInt()
         val origin = IntOffset(((size.width - side) / 2).toInt(), ((size.height - side) / 2).toInt())
         drawImage(
-            image, IntOffset.Zero, IntSize(MusePixel.SIZE, MusePixel.SIZE), origin, IntSize(side, side),
+            image, IntOffset.Zero, IntSize(DroidPixel.SIZE, DroidPixel.SIZE), origin, IntSize(side, side),
             filterQuality = FilterQuality.None,
         )
         if (cell >= GRID_FROM_CELL) drawGrid(origin, cell)
@@ -77,14 +77,14 @@ fun MuseAvatar(look: MuseLook, modifier: Modifier = Modifier, still: Boolean = f
 }
 
 /** The gadget's lamp colour for a look, or null when the renderer is missing. */
-fun museAccent(look: MuseLook): Color? =
-    MusePixel.accent(look.mode, MusePose.worksIn(look))?.let { Color(0xFF000000.toInt() or it) }
+fun droidAccent(look: DroidLook): Color? =
+    DroidPixel.accent(look.mode, DroidPose.worksIn(look))?.let { Color(0xFF000000.toInt() or it) }
 
 /** Thin dark seams between the cells, as on the gadget's panel. */
 private fun DrawScope.drawGrid(origin: IntOffset, cell: Float) {
     val seam = Color.Black.copy(alpha = 0.14f)
-    val side = cell * MusePixel.SIZE
-    for (i in 1 until MusePixel.SIZE) {
+    val side = cell * DroidPixel.SIZE
+    for (i in 1 until DroidPixel.SIZE) {
         val at = i * cell
         drawLine(seam, Offset(origin.x + at, origin.y.toFloat()), Offset(origin.x + at, origin.y + side), 1f)
         drawLine(seam, Offset(origin.x.toFloat(), origin.y + at), Offset(origin.x + side, origin.y + at), 1f)

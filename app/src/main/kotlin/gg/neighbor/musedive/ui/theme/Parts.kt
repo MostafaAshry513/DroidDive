@@ -64,10 +64,10 @@ fun SectionHeading(code: String, title: String, modifier: Modifier = Modifier) {
     val ink2 = LocalPalette.current.ink2
     Row(modifier.padding(top = Space.xl, bottom = Space.s, start = Space.xs).semantics { heading() }) {
         if (code.isNotBlank()) {
-            Text(code, style = MuseType.mono, color = ink2)
+            Text(code, style = DroidType.mono, color = ink2)
             Spacer(Modifier.width(Space.m))
         }
-        Text(title, style = MuseType.mono, color = ink2)
+        Text(title, style = DroidType.mono, color = ink2)
     }
 }
 
@@ -77,7 +77,7 @@ fun NumberChip(number: Int, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     Text(
         "%02d".format(number),
-        style = MuseType.mono,
+        style = DroidType.mono,
         color = palette.paper,
         modifier = modifier.background(palette.ink, ContinuousShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.dp),
     )
@@ -91,11 +91,11 @@ fun StatusRow(name: String, ok: Boolean, value: String, onOff: String, raw: Stri
         Row(Modifier.defaultMinSize(minHeight = 28.dp), verticalAlignment = Alignment.CenterVertically) {
             Lamp(Signal.done, lit = ok, modifier = Modifier.clearAndSetSemantics { })
             Spacer(Modifier.width(Space.s + Space.xs))
-            Text(name, style = MuseType.note, modifier = Modifier.weight(1f))
+            Text(name, style = DroidType.note, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(Space.s))
-            Text(value, style = MuseType.note, color = palette.ink2)
+            Text(value, style = DroidType.note, color = palette.ink2)
         }
-        raw?.let { Text(it, style = MuseType.mono, color = palette.ink2, modifier = Modifier.padding(start = 20.dp, top = 2.dp)) }
+        raw?.let { Text(it, style = DroidType.mono, color = palette.ink2, modifier = Modifier.padding(start = 20.dp, top = 2.dp)) }
     }
 }
 
@@ -111,10 +111,10 @@ fun ActionRow(title: String, onClick: () -> Unit, outward: Boolean = true, enabl
             .padding(vertical = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MuseType.note, color = if (enabled) palette.ink else palette.ink2, modifier = Modifier.weight(1f))
+        Text(title, style = DroidType.note, color = if (enabled) palette.ink else palette.ink2, modifier = Modifier.weight(1f))
         Text(
             if (outward) "↗" else "›",
-            style = MuseType.mono,
+            style = DroidType.mono,
             color = palette.ink,
             modifier = Modifier
                 .background(palette.key, ContinuousShape(6.dp))

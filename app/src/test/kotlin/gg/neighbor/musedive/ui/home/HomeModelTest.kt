@@ -5,8 +5,8 @@ package gg.neighbor.musedive.ui.home
 
 import gg.neighbor.musedive.AppStatus.Link
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.avatar.MuseLook
-import gg.neighbor.musedive.avatar.MuseMode
+import gg.neighbor.musedive.avatar.DroidLook
+import gg.neighbor.musedive.avatar.DroidMode
 import gg.neighbor.musedive.core.cue.TalkPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +23,7 @@ class HomeModelTest {
     @Test
     fun readyRestsAndOffersTalk() {
         val home = HomeModel.of(ready)
-        assertEquals(MuseLook(MuseMode.IDLE), home.look)
+        assertEquals(DroidLook(DroidMode.IDLE), home.look)
         assertEquals(Primary.TALK, home.primary)
         assertEquals(R.string.home_phase_ready, home.phase)
         assertFalse(home.problem)
@@ -34,7 +34,7 @@ class HomeModelTest {
     fun unfinishedEssentialsLeadToSetupAndMuseSleeps() {
         val home = HomeModel.of(ready.copy(essentials = false, stepsLeft = 4, link = Link.NotPaired, running = false))
         assertEquals(Primary.SETUP, home.primary)
-        assertEquals(MuseMode.OFF, home.look.mode)
+        assertEquals(DroidMode.OFF, home.look.mode)
         assertEquals(R.string.home_phase_setup, home.phase)
         assertNull("the main key already says so", home.stepsLeft)
     }
@@ -48,15 +48,15 @@ class HomeModelTest {
     fun linkNotRunningOffersStart() {
         val home = HomeModel.of(ready.copy(running = false, link = Link.Off))
         assertEquals(Primary.START, home.primary)
-        assertEquals(MuseMode.OFF, home.look.mode)
+        assertEquals(DroidMode.OFF, home.look.mode)
         assertEquals(R.string.home_phase_off, home.phase)
     }
 
     @Test
     fun connectingBootsAndRetryingSaysWhy() {
-        assertEquals(MuseMode.BOOT, HomeModel.of(ready.copy(link = Link.Connecting)).look.mode)
+        assertEquals(DroidMode.BOOT, HomeModel.of(ready.copy(link = Link.Connecting)).look.mode)
         val retrying = HomeModel.of(ready.copy(link = Link.Retrying("timeout")))
-        assertEquals(MuseMode.BOOT, retrying.look.mode)
+        assertEquals(DroidMode.BOOT, retrying.look.mode)
         assertEquals("timeout", retrying.raw)
         assertEquals(Primary.TALK, retrying.primary)
     }
@@ -65,7 +65,7 @@ class HomeModelTest {
     fun pairAgainIsAProblemWithItsOwnKey() {
         val home = HomeModel.of(ready.copy(link = Link.PairAgain))
         assertEquals(Primary.PAIR, home.primary)
-        assertEquals(MuseMode.ERROR, home.look.mode)
+        assertEquals(DroidMode.ERROR, home.look.mode)
         assertTrue(home.problem)
     }
 
@@ -81,14 +81,14 @@ class HomeModelTest {
     fun pausedSleepsAndOffersResume() {
         val home = HomeModel.of(ready.copy(paused = true))
         assertEquals(Primary.RESUME, home.primary)
-        assertEquals(MuseMode.OFF, home.look.mode)
+        assertEquals(DroidMode.OFF, home.look.mode)
         assertEquals(R.string.home_phase_paused, home.phase)
     }
 
     @Test
     fun workingGlowsWarmAndOffersStop() {
         val home = HomeModel.of(ready.copy(working = true))
-        assertEquals(MuseLook(MuseMode.THINKING, working = true), home.look)
+        assertEquals(DroidLook(DroidMode.THINKING, working = true), home.look)
         assertEquals(Primary.STOP, home.primary)
         assertEquals(R.string.home_phase_working, home.phase)
     }
@@ -96,11 +96,11 @@ class HomeModelTest {
     @Test
     fun aTurnFollowsTheTalkPhase() {
         fun at(phase: TalkPhase) = HomeModel.of(ready.copy(talk = phase))
-        assertEquals(MuseMode.BOOT, at(TalkPhase.PREPARING).look.mode)
-        assertEquals(MuseMode.LISTENING, at(TalkPhase.LISTENING).look.mode)
-        assertEquals(MuseMode.THINKING, at(TalkPhase.SENDING).look.mode)
-        assertEquals(MuseMode.THINKING, at(TalkPhase.THINKING).look.mode)
-        assertEquals(MuseMode.SPEAKING, at(TalkPhase.ANSWERING).look.mode)
+        assertEquals(DroidMode.BOOT, at(TalkPhase.PREPARING).look.mode)
+        assertEquals(DroidMode.LISTENING, at(TalkPhase.LISTENING).look.mode)
+        assertEquals(DroidMode.THINKING, at(TalkPhase.SENDING).look.mode)
+        assertEquals(DroidMode.THINKING, at(TalkPhase.THINKING).look.mode)
+        assertEquals(DroidMode.SPEAKING, at(TalkPhase.ANSWERING).look.mode)
         assertEquals(Primary.SEND, at(TalkPhase.LISTENING).primary)
         assertEquals(Primary.SEND, at(TalkPhase.PREPARING).primary)
         assertEquals(Primary.TALK, at(TalkPhase.ANSWERING).primary)
@@ -112,7 +112,7 @@ class HomeModelTest {
     fun stopWinsWhileMuseWorksDuringATurn() {
         val home = HomeModel.of(ready.copy(working = true, talk = TalkPhase.ANSWERING))
         assertEquals(Primary.STOP, home.primary)
-        assertEquals(MuseMode.SPEAKING, home.look.mode)
+        assertEquals(DroidMode.SPEAKING, home.look.mode)
     }
 
     @Test

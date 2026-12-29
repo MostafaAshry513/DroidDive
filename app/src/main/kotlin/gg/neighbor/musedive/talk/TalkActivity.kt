@@ -12,8 +12,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.ui.MainActivity
 
 /**
@@ -28,7 +28,7 @@ class TalkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val viaAssist = intent?.component?.className == ASSIST_ENTRY
-        val ready = museDive.prefs.agreed.value && museDive.pairing.paired.value &&
+        val ready = droidDive.prefs.agreed.value && droidDive.pairing.paired.value &&
             checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (!ready || (viaAssist && !assistAllowed())) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -36,24 +36,24 @@ class TalkActivity : Activity() {
             return
         }
         val startOnly = !viaAssist && intent?.getBooleanExtra(EXTRA_START_ONLY, false) == true
-        if (!MuseLinkService.start(this, withMicrophone = true, talk = !startOnly)) {
+        if (!DroidLinkService.start(this, withMicrophone = true, talk = !startOnly)) {
             finish()
             return
         }
         val deadline = System.currentTimeMillis() + HOLD_MS
         handler.post(object : Runnable {
             override fun run() {
-                if (MuseLinkService.micReady.value || System.currentTimeMillis() >= deadline) finish() else handler.postDelayed(this, POLL_MS)
+                if (DroidLinkService.micReady.value || System.currentTimeMillis() >= deadline) finish() else handler.postDelayed(this, POLL_MS)
             }
         })
     }
 
     /**
-     * The exported Assist entry talks only when MuseDive is the owner's assistant and the owner has not quit the
+     * The exported Assist entry talks only when DroidDive is the owner's assistant and the owner has not quit the
      * link: anything else could start it with an explicit intent.
      */
     private fun assistAllowed(): Boolean {
-        if (intent?.action != Intent.ACTION_ASSIST || !museDive.prefs.shouldRun) return false
+        if (intent?.action != Intent.ACTION_ASSIST || !droidDive.prefs.shouldRun) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
         return getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
     }

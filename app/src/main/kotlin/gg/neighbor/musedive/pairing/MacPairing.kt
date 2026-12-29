@@ -8,15 +8,15 @@ import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.core.pairing.MacRelay
 import gg.neighbor.musedive.core.pairing.PairingCheck
 import gg.neighbor.musedive.core.pairing.PairingResponder
-import gg.neighbor.musedive.link.MuseLinkService
+import gg.neighbor.musedive.link.DroidLinkService
 import gg.neighbor.musedive.link.MuseClient
 import gg.neighbor.musedive.link.OkHttpMuseHttp
 import java.util.concurrent.TimeUnit
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import kotlinx.coroutines.*
 
 class MacPairing(context: Context) {
-    private val app = context.applicationContext.museDive
+    private val app = context.applicationContext.droidDive
     sealed class State {
         data object Waiting : State()
         data object Advertising : State()
@@ -69,7 +69,7 @@ class MacPairing(context: Context) {
                                             MacRelay.Result.STORAGE_ERROR
                                         } else {
                                             update(State.Paired(checked.vmName))
-                                            MuseLinkService.instance?.restartLink()
+                                            DroidLinkService.instance?.restartLink()
                                             MacRelay.Result.SAVED
                                         }
                                     }

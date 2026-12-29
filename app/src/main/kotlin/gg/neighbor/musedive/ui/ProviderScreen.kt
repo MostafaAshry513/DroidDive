@@ -35,13 +35,13 @@ import gg.neighbor.musedive.R
 import gg.neighbor.musedive.core.openai.OpenAiChat
 import gg.neighbor.musedive.core.openai.OpenAiException
 import gg.neighbor.musedive.core.openai.OpenAiModels
-import gg.neighbor.musedive.link.MuseLinkService
+import gg.neighbor.musedive.link.DroidLinkService
 import gg.neighbor.musedive.link.OkHttpMuseHttp
 import gg.neighbor.musedive.link.OpenAiClient
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.Module
-import gg.neighbor.musedive.ui.theme.MuseType
+import gg.neighbor.musedive.ui.theme.DroidType
 import gg.neighbor.musedive.ui.theme.PageColumn
 import gg.neighbor.musedive.ui.theme.PageTop
 import gg.neighbor.musedive.ui.theme.SectionHeading
@@ -60,7 +60,7 @@ import kotlinx.serialization.json.put
 @Composable
 fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
     val context = LocalContext.current
-    val prefs = context.museDive.prefs
+    val prefs = context.droidDive.prefs
     var settings by remember {
         mutableStateOf(prefs.provider.value.let { saved -> if (initialMode != null) saved.copy(mode = initialMode) else saved })
     }
@@ -78,7 +78,7 @@ fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
 
     fun save() {
         prefs.setProvider(settings)
-        MuseLinkService.instance?.restartLink()
+        DroidLinkService.instance?.restartLink()
     }
 
     PageColumn {
@@ -103,7 +103,7 @@ fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
                     fill = if (settings.mode == ProviderMode.OPENAI) Signal.hero else null,
                 )
             }
-            Text(stringResource(R.string.provider_mode_body), style = MuseType.note)
+            Text(stringResource(R.string.provider_mode_body), style = DroidType.note)
         }
         if (settings.mode == ProviderMode.OPENAI) {
             SectionHeading("02", stringResource(R.string.provider_connection))
@@ -215,7 +215,7 @@ fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
                         }
                     }
                 }
-                if (modelsError.isNotBlank()) Text(modelsError, style = MuseType.note)
+                if (modelsError.isNotBlank()) Text(modelsError, style = DroidType.note)
                 OutlinedTextField(
                     value = settings.sttModel,
                     onValueChange = { settings = settings.copy(sttModel = it) },
@@ -229,7 +229,7 @@ fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
                         .padding(vertical = Space.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.provider_vision), Modifier.weight(1f), style = MuseType.note)
+                    Text(stringResource(R.string.provider_vision), Modifier.weight(1f), style = DroidType.note)
                     Switch(checked = settings.vision, onCheckedChange = null)
                 }
                 OutlinedTextField(
@@ -239,7 +239,7 @@ fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(stringResource(R.string.provider_key_note), style = MuseType.small)
+                Text(stringResource(R.string.provider_key_note), style = DroidType.small)
             }
             Row(Modifier.fillMaxWidth().padding(top = Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
                 Key(stringResource(R.string.provider_test), {
@@ -274,7 +274,7 @@ fun ProviderScreen(initialMode: ProviderMode? = null, onBack: () -> Unit) {
                 }, Modifier.weight(1f), enabled = canTest)
                 Key(stringResource(R.string.provider_save), { save() }, Modifier.weight(1f), fill = Signal.hero)
             }
-            if (testResult.isNotBlank()) Text(testResult, style = MuseType.note, modifier = Modifier.padding(top = Space.m))
+            if (testResult.isNotBlank()) Text(testResult, style = DroidType.note, modifier = Modifier.padding(top = Space.m))
         } else {
             Key(stringResource(R.string.provider_save), { save() }, Modifier.fillMaxWidth().padding(top = Space.m), fill = Signal.hero)
         }

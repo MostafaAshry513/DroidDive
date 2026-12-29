@@ -33,7 +33,7 @@ fun PageTop(title: String, onBack: (() -> Unit)?, trailing: @Composable (() -> U
     }
     Text(
         title,
-        style = MuseType.title,
+        style = DroidType.title,
         modifier = Modifier.padding(top = Space.l, bottom = Space.s).semantics { heading() },
     )
 }

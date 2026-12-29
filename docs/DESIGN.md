@@ -37,7 +37,7 @@ Non-goals (v1)
                      │
                      ▼
             ┌────────────────── app (Android) ───────────────────┐
-            │ MuseLinkService (foreground service)                │
+            │ DroidLinkService (foreground service)                │
             │   OkHttp WebSocket ◀──Noise frames──▶ core.link     │
             │   TalkController: AudioRecord → voice note, TTS     │
             │   WorkNotifier: working / finished notifications    │
@@ -101,7 +101,7 @@ file-by-file lists, kept current, are in [core/README.md](../core/README.md) and
 - `a11y/` `PilotAccessibilityService.kt`, `ScreenTreeReader.kt`, `GestureDriver.kt`, `TextEntry.kt`,
   `GlobalKeys.kt`, `AppLauncher.kt`, `Screenshotter.kt`, `AccessibilityPhone.kt` (implements core's
   `PhoneActions`).
-- `link/` `MuseLinkService.kt` (foreground service), `OkHttpLink.kt` (socket and HTTP over OkHttp),
+- `link/` `DroidLinkService.kt` (foreground service), `OkHttpLink.kt` (socket and HTTP over OkHttp),
   `PairingStore.kt` (Keystore-encrypted record).
 - `talk/` `TalkController.kt`, `TalkTrigger.kt`, `VoiceRecorder.kt`, `ReplySpeaker.kt`, `TalkTileService.kt`,
   `TalkActivity.kt` (translucent trampoline, not exported; the manifest's exported `AssistEntry` alias is the
@@ -110,7 +110,7 @@ file-by-file lists, kept current, are in [core/README.md](../core/README.md) and
 - `cue/` `Notifications.kt` (channels), `WorkNotifier.kt`, `Tones.kt`.
 - `ui/` `MainActivity.kt`, `Onboarding.kt`, `HomeScreen.kt`, `DetailsScreen.kt`, `PairingScreen.kt`,
   `SetupState.kt`, `Widgets.kt` (Compose).
-- `AppPrefs.kt` (pause, blocked apps, disclosure, "should run"), `MuseDiveApp.kt` (shared status).
+- `AppPrefs.kt` (pause, blocked apps, disclosure, "should run"), `DroidDiveApp.kt` (shared status).
 
 ## 4. Muse protocol port
 
@@ -337,7 +337,7 @@ speaking → stop speaking and listen.
 ### 8.2 Microphone in the background
 
 Android only lets a foreground service use the microphone if it was started while the app was visible. So:
-- The owner presses **Start** in the app; `MuseLinkService` starts with types `specialUse|microphone`. From then on
+- The owner presses **Start** in the app; `DroidLinkService` starts with types `specialUse|microphone`. From then on
   every trigger records directly inside the service: the screen stays as it is.
 - After a reboot or process death the link restarts from `PilotAccessibilityService.onServiceConnected` (exempt
   from background-start limits) with `specialUse` only. The next trigger then goes through `TalkActivity`, a
@@ -432,11 +432,11 @@ One screen per step, each skippable later from Settings; progress is computed fr
    help for vendors with extra killers.
 7. **Pairing**: import a file (10.1) or pair with Muse on another device (10.2).
 8. **Talk button**: show the accessibility-button setting, offer the QS tile, optionally the Assist app.
-9. **Start**: starts `MuseLinkService` from the foreground (8.2) and shows "Ready — Muse can use this phone".
+9. **Start**: starts `DroidLinkService` from the foreground (8.2) and shows "Ready — Muse can use this phone".
 
 ## 12. Foreground service and reconnection
 
-- `MuseLinkService` runs while the owner has pressed Start: it holds the gadget session, the talk controller and
+- `DroidLinkService` runs while the owner has pressed Start: it holds the gadget session, the talk controller and
   the command gate. Type `specialUse` (subtype property: "keeps the owner's Muse gadget link open so Muse can
   operate the phone on request") plus `microphone` (8.2). `dataSync` is avoided because Android 15 limits it to 6 h
   a day; `connectedDevice` does not fit a cloud link.

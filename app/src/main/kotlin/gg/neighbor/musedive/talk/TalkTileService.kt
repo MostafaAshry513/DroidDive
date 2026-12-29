@@ -7,7 +7,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 
@@ -17,7 +17,7 @@ class TalkTileService : TileService() {
     override fun onStartListening() {
         listening?.cancel()
         listening = CoroutineScope(Dispatchers.Main.immediate).launch {
-            museDive.prefs.showAvatar.collectLatest { visible ->
+            droidDive.prefs.showAvatar.collectLatest { visible ->
                 val tile = qsTile ?: return@collectLatest
                 tile.label = getString(R.string.tile_label)
                 tile.state = if (visible) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
@@ -35,7 +35,7 @@ class TalkTileService : TileService() {
     }
 
     override fun onClick() {
-        val prefs = museDive.prefs
+        val prefs = droidDive.prefs
         prefs.setAvatar(!prefs.showAvatar.value)
     }
 }

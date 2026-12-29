@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [العربية](README.ar.md)
 
-Talk to Muse or any OpenAI API compatible model and let it use your Android phone. In Muse mode DroidDive registers
+**DroidDive is an Android AI agent.** Talk to Muse or any OpenAI API compatible model and let it use your Android phone. In Muse mode DroidDive registers
 the phone with your own Muse as a gadget ("DroidDive Android"); in OpenAI mode the phone runs the tool loop itself.
 Both modes carry out the same `phone.*` commands through an Android accessibility service: it reads the on-screen
 text, taps, swipes, types (Japanese and emoji included) and opens apps.
@@ -131,6 +131,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the versioned list.
 - Renamed the project to **DroidDive** while preserving the existing Muse mode.
 - Added tests for streaming content, streamed tool-call arguments, model listing and provider settings.
 - Added Arabic app localization (`values-ar`) and [README.ar.md](README.ar.md); updated the Japanese README.
+- Made generic onboarding and Home copy AI-first; Muse is now one provider mode inside DroidDive.
+- Renamed app-level classes and avatar internals from MuseDive/Muse to DroidDive/Droid; the package and application ID remain for update compatibility.
 
 ## Pair with Muse
 

@@ -57,7 +57,7 @@
     <string name="step_count">الخطوة %1$d من %2$d</string>
 
     <string name="step_welcome_title">مرحبًا بك في DroidDive</string>
-    <string name="step_welcome_body">اطلب من Muse استخدام هذا الهاتف نيابة عنك. يستطيع Muse قراءة الشاشة والنقر والكتابة وفتح التطبيقات عندما تطلب.</string>
+    <string name="step_welcome_body">اطلب من الذكاء الاصطناعي استخدام هذا الهاتف نيابة عنك. يستطيع الذكاء الاصطناعي قراءة الشاشة والنقر والكتابة وفتح التطبيقات عندما تطلب.</string>
     <string name="step_disclosure_title">ما يقرأه DroidDive ولماذا</string>
     <string name="step_disclosure_body">يستخدم DroidDive خدمة إمكانية الوصول في Android لتنفيذ ما تطلبه من الذكاء الاصطناعي الذي اخترته على هذا الهاتف.\n\n• ما يقرأه: نص ما يظهر على شاشتك ومواضعه، ولقطة شاشة عندما يطلب الذكاء الاصطناعي رؤيتها، والنص الذي تطلب كتابته.\n\n• لماذا: حتى ينفّذ الذكاء الاصطناعي الذي اخترته طلبك على هذا الهاتف.\n\n• إلى أين يذهب: عبر الإنترنت إلى Muse على خوادم Meta (وضع Muse) أو إلى مزوّد OpenAI API المتوافق الذي تضبطه، وفقط للأمر الذي يحتاجه. في وضع Muse تُحفظ أحدث لقطة شاشة أيضًا كملف في Muse (gadget-data/android-screen.jpg) حتى تستبدلها اللقطة التالية. لا يخزّن DroidDive نفسه أي محتوى للشاشة ولا يشاركه مع أحد. لا تُقرأ حقول كلمات المرور أبدًا.\n\n• على هذا الهاتف: إذا ضغط الذكاء الاصطناعي زر لقطة الشاشة، يحفظ Android تلك اللقطة في صورك مثل أي لقطة أخرى.\n\n• كيفية الإيقاف: أوقف مؤقتًا من «التفاصيل» أو الإشعار، أو اضغط إيقاف أثناء عمل الذكاء الاصطناعي، أو أوقف DroidDive من الإعدادات › إمكانية الوصول.</string>
     <string name="step_a11y_title">فعّل DroidDive في إمكانية الوصول</string>
@@ -66,24 +66,24 @@
     <string name="step_mic_title">الميكروفون</string>
     <string name="step_mic_body">اضغط سماح واختر «أثناء استخدام التطبيق». يبدأ DroidDive الاستماع فقط عند الضغط على «تحدث».</string>
     <string name="step_notif_title">الإشعارات</string>
-    <string name="step_notif_body">اسمح بالإشعارات لترى عندما يعمل Muse. يمكنك إيقاف الوصول مؤقتًا أو التحدث إلى Muse من الإشعار.</string>
+    <string name="step_notif_body">اسمح بالإشعارات لترى عندما يعمل الذكاء الاصطناعي. يمكنك إيقاف الوصول مؤقتًا أو التحدث إلى الذكاء الاصطناعي من الإشعار.</string>
     <string name="step_battery_title">استمرار العمل في الخلفية</string>
     <string name="step_battery_body">للبقاء متصلًا أثناء إيقاف الشاشة، بدّل القائمة إلى «كل التطبيقات»، واختر DroidDive، ثم اختر «عدم التحسين» أو «غير مقيّد». قد يستهلك ذلك بطارية أكثر.</string>
     <string name="step_pair_title">الاقتران بـ Muse</string>
     <string name="step_pair_body">اختر Mac أو Windows لمسح رمز QR الخاص بـ Muse Pair. تتوفر أيضًا طرق USB وBluetooth واستيراد الملفات.</string>
-    <string name="step_button_title">صورتك الرمزية لـ Muse</string>
-    <string name="step_button_body">اضغط Muse للتحدث. اضغط مطولًا للإخفاء. اسحب إلى أي حافة لإخفاء Muse، ثم اضغط الوجه لإعادته. استخدم مربع «MUSE» في الإعدادات السريعة لإظهار الصورة الرمزية أو إخفائها.</string>
+    <string name="step_button_title">صورتك الرمزية للذكاء الاصطناعي</string>
+    <string name="step_button_body">اضغط الصورة الرمزية للتحدث. اضغط مطولًا للإخفاء. اسحب إلى أي حافة لإخفائها، ثم اضغط الوجه لإعادتها. استخدم مربع «DROID» في الإعدادات السريعة لإظهار الصورة الرمزية أو إخفائها.</string>
     <string name="add_tile">إضافة مربع في الإعدادات السريعة</string>
     <string name="assistant_body">اختياري: اختر DroidDive كتطبيق المساعد الرقمي لبدء التحدث بالضغط مطولًا على زر الطاقة أو زر الصفحة الرئيسية. لا تعرضه كل الهواتف.</string>
     <string name="assistant_settings">فتح التطبيقات الافتراضية</string>
     <string name="step_start_title">ابدأ</string>
-    <string name="step_start_body">ابدأ الرابط. يبقى DroidDive متصلًا حتى يستطيع Muse استخدام هذا الهاتف عندما تطلب.</string>
+    <string name="step_start_body">ابدأ الرابط. يبقى DroidDive متصلًا حتى يستطيع الذكاء الاصطناعي استخدام هذا الهاتف عندما تطلب.</string>
     <string name="start">ابدأ</string>
 
     <string name="home_talk">تحدث</string>
     <string name="home_details">التفاصيل</string>
     <string name="home_setup">الإعداد</string>
-    <string name="home_pause">إيقاف وصول Muse مؤقتًا</string>
+    <string name="home_pause">إيقاف وصول الذكاء الاصطناعي مؤقتًا</string>
     <string name="home_running">الرابط يعمل</string>
     <string name="home_you">أنت: %1$s</string>
     <string name="home_muse">Muse: %1$s</string>
@@ -149,7 +149,7 @@
     <string name="pair_ble_token_invalid">لا يبدو هذا رمز SDK ‏(يبدأ بـ mgst_).</string>
     <string name="pair_ble_permission">اسمح بالأجهزة القريبة للاقتران عبر Bluetooth.</string>
     <string name="setup_later_title">أكمل الإعداد لاحقًا</string>
-    <string name="setup_later_body">قبل أن يستطيع Muse استخدام هذا الهاتف، فعّل إمكانية الوصول واقترن بـ Muse. يمكنك العودة إلى الإعداد من الصفحة الرئيسية.</string>
+    <string name="setup_later_body">قبل أن يستطيع الذكاء الاصطناعي استخدام هذا الهاتف، فعّل إمكانية الوصول ووصّل مزوّد ذكاء اصطناعي. يمكنك العودة إلى الإعداد من الصفحة الرئيسية.</string>
     <string name="setup_home">الذهاب إلى الصفحة الرئيسية</string>
     <string name="setup_restricted_title">المفتاح باهت؟</string>
     <string name="setup_denied">لا توجد مطالبة؟ افتح معلومات التطبيق لمراجعة الأذونات والإشعارات.</string>

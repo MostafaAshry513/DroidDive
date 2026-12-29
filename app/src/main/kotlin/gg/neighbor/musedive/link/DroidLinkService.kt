@@ -29,7 +29,7 @@ import gg.neighbor.musedive.core.link.LinkState
 import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.cue.Notifications
 import gg.neighbor.musedive.cue.WorkNotifier
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.talk.MuseTalkBackend
 import gg.neighbor.musedive.talk.OpenAiRuntime
 import gg.neighbor.musedive.talk.OpenAiTalkBackend
@@ -54,9 +54,9 @@ import kotlinx.coroutines.launch
  * Holds the gadget link to the owner's Muse while the owner has pressed Start (DESIGN.md 12): the connection with
  * reconnection, the command dispatcher, the talk controller and the working/finished cues.
  */
-class MuseLinkService : Service() {
+class DroidLinkService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val app by lazy { museDive }
+    private val app by lazy { droidDive }
     private lateinit var work: WorkNotifier
     private lateinit var dispatcher: PhoneDispatcher
     private lateinit var openAi: OpenAiRuntime
@@ -220,7 +220,7 @@ class MuseLinkService : Service() {
             }.collect { notice ->
                 getSystemService(NotificationManager::class.java)
                     .notify(Notifications.ID_LINK, Notifications.link(
-                        this@MuseLinkService, notice.link, notice.paused, notice.phase, notice.openAi,
+                        this@DroidLinkService, notice.link, notice.paused, notice.phase, notice.openAi,
                     ))
             }
         }
@@ -280,7 +280,7 @@ class MuseLinkService : Service() {
     }
 
     /**
-     * What Muse may do now. Without the owner's consent it may do nothing. A release build also treats MuseDive
+     * What Muse may do now. Without the owner's consent it may do nothing. A release build also treats DroidDive
      * itself as blocked, so Muse cannot change these settings; debug builds keep their test screen in this package.
      */
     private fun ownerPolicy(): OwnerPolicy {
@@ -341,24 +341,24 @@ class MuseLinkService : Service() {
         val running = MutableStateFlow(false)
         /** The service runs as a microphone foreground service, so a talk press can record straight away. */
         val micReady = MutableStateFlow(false)
-        @Volatile var instance: MuseLinkService? = null
+        @Volatile var instance: DroidLinkService? = null
             private set
 
         /** False when Android refuses a foreground start from the background (Android 12+). */
         fun start(context: Context, withMicrophone: Boolean, talk: Boolean = false): Boolean {
-            val intent = Intent(context, MuseLinkService::class.java)
+            val intent = Intent(context, DroidLinkService::class.java)
                 .setAction(if (talk) ACTION_TALK else ACTION_START)
                 .putExtra(EXTRA_MIC, withMicrophone)
             return runCatching { context.startForegroundService(intent) }.isSuccess
         }
 
         fun pendingAction(context: Context, action: String): PendingIntent = PendingIntent.getService(
-            context, action.hashCode(), Intent(context, MuseLinkService::class.java).setAction(action),
+            context, action.hashCode(), Intent(context, DroidLinkService::class.java).setAction(action),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
         fun quit(context: Context) {
-            context.startService(Intent(context, MuseLinkService::class.java).setAction(ACTION_QUIT))
+            context.startService(Intent(context, DroidLinkService::class.java).setAction(ACTION_QUIT))
         }
     }
 }

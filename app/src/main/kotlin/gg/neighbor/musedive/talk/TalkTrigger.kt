@@ -5,7 +5,7 @@ package gg.neighbor.musedive.talk
 
 import android.content.Context
 import android.content.Intent
-import gg.neighbor.musedive.link.MuseLinkService
+import gg.neighbor.musedive.link.DroidLinkService
 
 /** Every talk trigger lands here: the floating avatar, the accessibility button, the notification, Assist. */
 object TalkTrigger {
@@ -14,8 +14,8 @@ object TalkTrigger {
      * through the invisible [TalkActivity], which may start the microphone because it is, briefly, on screen.
      */
     fun press(context: Context) {
-        val service = MuseLinkService.instance
-        if (service != null && MuseLinkService.micReady.value) {
+        val service = DroidLinkService.instance
+        if (service != null && DroidLinkService.micReady.value) {
             service.talk.press()
         } else {
             context.startActivity(intent(context))

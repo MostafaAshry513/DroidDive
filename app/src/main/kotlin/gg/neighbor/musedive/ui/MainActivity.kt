@@ -24,9 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import gg.neighbor.musedive.ProviderMode
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.ui.theme.LocalPalette
-import gg.neighbor.musedive.ui.theme.MuseDiveTheme
+import gg.neighbor.musedive.ui.theme.DroidDiveTheme
 
 /** The app's one activity: setup until the essentials are done, then home, details and pairing. */
 class MainActivity : ComponentActivity() {
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            MuseDiveTheme {
+            DroidDiveTheme {
                 Box(Modifier.fillMaxSize().background(LocalPalette.current.paper).safeDrawingPadding()) {
                     Root(resumes.intValue)
                 }
@@ -50,11 +50,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumes.intValue++
-        museDive.status.appInFront.value = true
+        droidDive.status.appInFront.value = true
     }
 
     override fun onPause() {
-        museDive.status.appInFront.value = false
+        droidDive.status.appInFront.value = false
         super.onPause()
     }
 }
@@ -65,11 +65,11 @@ enum class Screen { SETUP, HOME, DETAILS, PAIRING, PROVIDER, CHAT }
 private fun Root(resumes: Int) {
     val context = LocalContext.current
     val holder = rememberSaveableStateHolder()
-    val paired by context.museDive.pairing.paired.collectAsState()
-    val provider by context.museDive.prefs.provider.collectAsState()
+    val paired by context.droidDive.pairing.paired.collectAsState()
+    val provider by context.droidDive.prefs.provider.collectAsState()
     var refresh by remember { mutableIntStateOf(0) }
     val setup = remember(resumes, refresh, paired, provider) { SetupState.read(context) }
-    var screen by rememberSaveable { mutableStateOf(if (setup.essentials && context.museDive.prefs.setupStep == null) Screen.HOME else Screen.SETUP) }
+    var screen by rememberSaveable { mutableStateOf(if (setup.essentials && context.droidDive.prefs.setupStep == null) Screen.HOME else Screen.SETUP) }
     var returnTo by rememberSaveable { mutableStateOf(Screen.HOME) }
     var providerInitialMode by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = screen == Screen.DETAILS || screen == Screen.PAIRING || screen == Screen.PROVIDER || screen == Screen.CHAT) {
@@ -91,7 +91,7 @@ private fun Root(resumes: Int) {
     when (screen) {
         Screen.SETUP -> holder.SaveableStateProvider("guide") {
             Onboarding(resumes, onPair = openPair, onProvider = { openProvider(ProviderMode.OPENAI) }, onDone = {
-                context.museDive.prefs.setupStep = null
+                context.droidDive.prefs.setupStep = null
                 holder.removeState("guide")
                 refresh++
                 screen = Screen.HOME

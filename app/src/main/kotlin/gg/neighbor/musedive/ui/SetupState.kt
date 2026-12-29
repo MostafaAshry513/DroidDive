@@ -17,7 +17,7 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import gg.neighbor.musedive.ProviderMode
 import gg.neighbor.musedive.a11y.PilotAccessibilityService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 
 /** Setup progress read from the live state each time (as the iPhone's SetupProgress), never from stored flags. */
 data class SetupState(
@@ -35,17 +35,17 @@ data class SetupState(
         fun read(context: Context): SetupState {
             val power = context.getSystemService(PowerManager::class.java)
             return SetupState(
-                agreed = context.museDive.prefs.agreed.value,
+                agreed = context.droidDive.prefs.agreed.value,
                 accessibility = accessibilityOn(context),
                 microphone = granted(context, Manifest.permission.RECORD_AUDIO),
                 notifications = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled() &&
                     (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         granted(context, Manifest.permission.POST_NOTIFICATIONS)),
                 battery = power.isIgnoringBatteryOptimizations(context.packageName),
-                paired = if (context.museDive.prefs.provider.value.mode == ProviderMode.OPENAI) {
-                    context.museDive.prefs.provider.value.openAiConfigured
+                paired = if (context.droidDive.prefs.provider.value.mode == ProviderMode.OPENAI) {
+                    context.droidDive.prefs.provider.value.openAiConfigured
                 } else {
-                    context.museDive.pairing.paired.value
+                    context.droidDive.pairing.paired.value
                 },
             )
         }

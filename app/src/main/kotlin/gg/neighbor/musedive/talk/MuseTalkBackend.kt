@@ -6,7 +6,7 @@ package gg.neighbor.musedive.talk
 import android.content.Context
 import gg.neighbor.musedive.core.link.GadgetSession
 import gg.neighbor.musedive.core.link.VoiceTurn
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 
 /** The existing Muse voice path: subscribe, send the WAV note, collect replies from the gadget session. */
 class MuseTalkBackend(
@@ -24,7 +24,7 @@ class MuseTalkBackend(
     ): Boolean {
         val live = session() ?: return false
         val node = nodeId() ?: return false
-        val chat = context.museDive.prefs.voiceChat() ?: return false
+        val chat = context.droidDive.prefs.voiceChat() ?: return false
         val outcome = VoiceTurn(live, onHeard, onReply).run(chat, node, pcm)
         return outcome !is VoiceTurn.Outcome.Failed
     }

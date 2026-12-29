@@ -82,7 +82,7 @@ class AccessibilityCommandsTest {
 
     @Test
     fun typesJapaneseAndEmojiThenSendsWithEnter() {
-        val text = "こんにちは 😀 MuseDive"
+        val text = "こんにちは 😀 DroidDive"
         val result = call("phone.type", "label" to "Type here", "text" to text, "enter" to true)
         assertTrue(result.toString(), result.ok())
         assertEquals(true, result.payload()["committed"]!!.jsonPrimitive.boolean)
@@ -119,7 +119,7 @@ class AccessibilityCommandsTest {
         val home = call("phone.home")
         assertTrue(home.toString(), home.ok())
         assertEquals("verified", home.payload().str("outcome"))
-        val open = call("phone.open", "name" to "MuseDive")
+        val open = call("phone.open", "name" to "DroidDive")
         assertTrue(open.toString(), open.ok())
         assertEquals(context.packageName, open.payload().str("package"))
     }
@@ -127,7 +127,7 @@ class AccessibilityCommandsTest {
     @Test
     fun mainScreenLaunchesAndIsReadable() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            waitFor("the MuseDive screen") { texts().any { t -> t.contains("MuseDive") } }
+            waitFor("the DroidDive screen") { texts().any { t -> t.contains("DroidDive") } }
         }
     }
 

@@ -10,9 +10,9 @@ import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.core.muse.MusePairingRecord
 import gg.neighbor.musedive.core.pairing.PairingCheck
 import gg.neighbor.musedive.core.pairing.PairingFile
-import gg.neighbor.musedive.link.MuseLinkService
+import gg.neighbor.musedive.link.DroidLinkService
 import gg.neighbor.musedive.link.OkHttpMuseHttp
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -48,7 +48,7 @@ object PairingImport {
         val checked = PairingCheck.verify(record)
         // A refresh during the check already invalidated the file's tokens: keep the new ones even if the check failed.
         (if (checked is PairingCheck.Result.Ok) checked.record else checked.rotated)?.let {
-            val store = context.museDive.pairing
+            val store = context.droidDive.pairing
             val saved = withContext(Dispatchers.IO) {
                 try {
                     if (newOnly) store.saveNew(it) else {
@@ -62,7 +62,7 @@ object PairingImport {
                 }
             }
             if (!saved) return Result.Storage
-            MuseLinkService.instance?.restartLink()
+            DroidLinkService.instance?.restartLink()
         }
         return when (checked) {
             is PairingCheck.Result.Ok -> Result.Paired(checked.vmName)

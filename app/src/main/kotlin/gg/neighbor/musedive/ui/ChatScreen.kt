@@ -19,11 +19,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import gg.neighbor.musedive.ProviderMode
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.Module
-import gg.neighbor.musedive.ui.theme.MuseType
+import gg.neighbor.musedive.ui.theme.DroidType
 import gg.neighbor.musedive.ui.theme.PageColumn
 import gg.neighbor.musedive.ui.theme.PageTop
 import gg.neighbor.musedive.ui.theme.SectionHeading
@@ -34,10 +34,10 @@ import gg.neighbor.musedive.ui.theme.Space
 @Composable
 fun ChatScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val app = context.museDive
+    val app = context.droidDive
     val prefs = app.prefs
     val provider by prefs.provider.collectAsState()
-    val running by MuseLinkService.running.collectAsState()
+    val running by DroidLinkService.running.collectAsState()
     val heard by app.status.heard.collectAsState()
     val reply by app.status.reply.collectAsState()
     var text by remember { mutableStateOf("") }
@@ -48,7 +48,7 @@ fun ChatScreen(onBack: () -> Unit) {
         SectionHeading("01", stringResource(R.string.chat_request))
         Module {
             if (provider.mode != ProviderMode.OPENAI) {
-                Text(stringResource(R.string.chat_openai_only), style = MuseType.note)
+                Text(stringResource(R.string.chat_openai_only), style = DroidType.note)
             }
             OutlinedTextField(
                 value = text,
@@ -60,7 +60,7 @@ fun ChatScreen(onBack: () -> Unit) {
             Key(
                 stringResource(R.string.chat_send),
                 {
-                    val sent = MuseLinkService.instance?.sendText(text) == true
+                    val sent = DroidLinkService.instance?.sendText(text) == true
                     if (sent) text = "" else problem = context.getString(
                         if (provider.mode == ProviderMode.OPENAI) R.string.chat_start_first else R.string.chat_openai_only,
                     )
@@ -72,20 +72,20 @@ fun ChatScreen(onBack: () -> Unit) {
             if (!running) {
                 Key(
                     stringResource(R.string.chat_start_link),
-                    { MuseLinkService.start(context, withMicrophone = false) },
+                    { DroidLinkService.start(context, withMicrophone = false) },
                     Modifier.fillMaxWidth().padding(top = Space.s),
                 )
             }
-            if (problem.isNotBlank()) Text(problem, style = MuseType.note)
+            if (problem.isNotBlank()) Text(problem, style = DroidType.note)
         }
         if (heard.isNotBlank() || reply.isNotBlank()) {
             SectionHeading("02", stringResource(R.string.chat_last))
             Module {
-                if (heard.isNotBlank()) Text(stringResource(R.string.home_you, heard), style = MuseType.note)
+                if (heard.isNotBlank()) Text(stringResource(R.string.home_you, heard), style = DroidType.note)
                 if (reply.isNotBlank()) Text(stringResource(
                     if (provider.mode == ProviderMode.OPENAI) R.string.home_ai else R.string.home_muse,
                     reply,
-                ), style = MuseType.note)
+                ), style = DroidType.note)
             }
         }
     }

@@ -24,8 +24,8 @@ import gg.neighbor.musedive.core.muse.MuseBleConstants
 import gg.neighbor.musedive.core.muse.MusePairingRecord
 import gg.neighbor.musedive.core.pairing.PairingCheck
 import gg.neighbor.musedive.core.pairing.PairingResponder
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
@@ -184,17 +184,17 @@ class BlePairingPeripheral(private val context: Context, sdkToken: String) {
     private fun provisioned(record: MusePairingRecord) = scope.launch {
         when (val checked = PairingCheck.verify(record)) {
             is PairingCheck.Result.Ok -> {
-                val saved = runCatching { context.museDive.pairing.save(checked.record) }.isSuccess
+                val saved = runCatching { context.droidDive.pairing.save(checked.record) }.isSuccess
                 send(synchronized(lock) { if (saved) responder.verified(true) else responder.storageFailed() })
                 if (saved) {
                     state.value = State.Paired(checked.vmName)
-                    MuseLinkService.instance?.restartLink()
+                    DroidLinkService.instance?.restartLink()
                     delay(LINGER_MS)
                     stop()
                 }
             }
             else -> {
-                checked.rotated?.let { runCatching { context.museDive.pairing.save(it) } }
+                checked.rotated?.let { runCatching { context.droidDive.pairing.save(it) } }
                 send(synchronized(lock) { responder.verified(false) })
             }
         }

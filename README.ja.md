@@ -2,7 +2,7 @@
 
 [English](README.md) · [العربية](README.ar.md)
 
-Muse、または任意の OpenAI API 互換モデルに話しかけて、Android の電話を操作させられます。Muse モードでは
+**DroidDive は Android 用の AI エージェントです。** Muse、または任意の OpenAI API 互換モデルに話しかけて、Android の電話を操作させられます。Muse モードでは
 DroidDive が電話を自分の Muse にガジェット（「DroidDive Android」）として登録します。OpenAI モードでは
 電話側でツールループを実行します。どちらも同じ `phone.*` ツールをユーザー補助（アクセシビリティ）サービスで
 実行し、画面の文字を読み、タップ・スワイプ・入力（日本語や絵文字も）・アプリを開くことができます。
@@ -26,6 +26,8 @@ DroidDive が電話を自分の Muse にガジェット（「DroidDive Android�
 - **言語:** アプリと README は英語・日本語・アラビア語に対応。
 - ストリーミング、ツール呼び出し、モデル一覧、プロバイダー設定のテストを追加しました。
 - アプリのアラビア語対応（`values-ar`）と [README.ar.md](README.ar.md) を追加し、日本語 README を更新しました。
+- 汎用 UI の文言を AI 中心にし、Muse は DroidDive 内の一つのプロバイダーモードとして位置づけました。
+- アプリの主要クラスとアバター内部名を MuseDive/Muse から DroidDive/Droid に改名しました。既存のパッケージとアプリ ID は更新互換のため維持しています。
 
 ## OpenAI API 互換モデルを使う
 

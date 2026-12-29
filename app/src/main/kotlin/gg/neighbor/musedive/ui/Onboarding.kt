@@ -31,15 +31,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.talk.TalkTileService
 import gg.neighbor.musedive.ui.theme.ActionRow
 import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.Lamp
 import gg.neighbor.musedive.ui.theme.LocalPalette
 import gg.neighbor.musedive.ui.theme.Module
-import gg.neighbor.musedive.ui.theme.MuseType
+import gg.neighbor.musedive.ui.theme.DroidType
 import gg.neighbor.musedive.ui.theme.PageColumn
 import gg.neighbor.musedive.ui.theme.PageTop
 import gg.neighbor.musedive.ui.theme.Signal
@@ -65,7 +65,7 @@ internal enum class SetupAction {
 fun Onboarding(resumes: Int, onPair: () -> Unit, onProvider: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val tileLabel = stringResource(R.string.tile_label)
-    val prefs = context.museDive.prefs
+    val prefs = context.droidDive.prefs
     var index by rememberSaveable {
         mutableIntStateOf(Step.entries.firstOrNull { it.name == prefs.setupStep }?.ordinal ?: 0)
     }
@@ -83,14 +83,14 @@ fun Onboarding(resumes: Int, onPair: () -> Unit, onProvider: () -> Unit, onDone:
             SetupAction.BACK -> move(if (state.agreed) index - 1 else 0)
             SetupAction.NEXT -> move(index + 1)
             SetupAction.AGREE -> {
-                context.museDive.prefs.setAgreed(true)
+                context.droidDive.prefs.setAgreed(true)
                 refresh++
                 move(Step.ACCESSIBILITY.ordinal)
             }
             SetupAction.DECLINE -> {
-                val app = context.museDive
+                val app = context.droidDive
                 app.prefs.setAgreed(false)
-                if (MuseLinkService.running.value) MuseLinkService.quit(context) else app.prefs.shouldRun = false
+                if (DroidLinkService.running.value) DroidLinkService.quit(context) else app.prefs.shouldRun = false
                 onDone()
             }
             SetupAction.ACCESSIBILITY -> SettingsLinks.open(context, SettingsLinks.accessibility())
@@ -110,7 +110,7 @@ fun Onboarding(resumes: Int, onPair: () -> Unit, onProvider: () -> Unit, onDone:
             }
             SetupAction.ASSISTANT -> SettingsLinks.open(context, SettingsLinks.defaultApps())
             SetupAction.START -> {
-                if (state.essentials) MuseLinkService.start(context, withMicrophone = state.microphone)
+                if (state.essentials) DroidLinkService.start(context, withMicrophone = state.microphone)
                 onDone()
             }
             SetupAction.HOME -> onDone()
@@ -137,7 +137,7 @@ internal fun SetupPage(requested: Step, state: SetupState, act: (SetupAction) ->
                 stringResource(if (incomplete) R.string.setup_later_title else step.title),
                 if (step == Step.WELCOME) null else ({ act(SetupAction.BACK) }),
             ) {
-                Text(stringResource(R.string.step_count, step.ordinal + 1, Step.entries.size), style = MuseType.mono)
+                Text(stringResource(R.string.step_count, step.ordinal + 1, Step.entries.size), style = DroidType.mono)
             }
             Row(
                 Modifier.padding(vertical = Space.l),
@@ -150,24 +150,24 @@ internal fun SetupPage(requested: Step, state: SetupState, act: (SetupAction) ->
                 if (granted == true) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                         Lamp(Signal.done)
-                        Text(stringResource(R.string.done_mark), style = MuseType.headline)
+                        Text(stringResource(R.string.done_mark), style = DroidType.headline)
                     }
                 } else {
-                    Text(stringResource(if (incomplete) R.string.setup_later_body else step.body), style = MuseType.body)
+                    Text(stringResource(if (incomplete) R.string.setup_later_body else step.body), style = DroidType.body)
                     StepControls(step, act)
                 }
             }
             if (step == Step.WELCOME) LanguagePicker(code = "")
             if (step == Step.ACCESSIBILITY && granted == false && Build.VERSION.SDK_INT >= 33) {
                 Module(Modifier.padding(top = Space.l)) {
-                    Text(stringResource(R.string.setup_restricted_title), style = MuseType.headline)
-                    Text(stringResource(R.string.step_a11y_restricted), style = MuseType.note)
+                    Text(stringResource(R.string.setup_restricted_title), style = DroidType.headline)
+                    Text(stringResource(R.string.step_a11y_restricted), style = DroidType.note)
                     ActionRow(stringResource(R.string.open_app_info), { act(SetupAction.APP_INFO) })
                 }
             }
             if (step == Step.BUTTON) {
                 Module(Modifier.padding(top = Space.l)) {
-                    Text(stringResource(R.string.assistant_body), style = MuseType.note)
+                    Text(stringResource(R.string.assistant_body), style = DroidType.note)
                     ActionRow(stringResource(R.string.assistant_settings), { act(SetupAction.ASSISTANT) })
                 }
             }
@@ -196,7 +196,7 @@ private fun StepControls(step: Step, act: (SetupAction) -> Unit) {
             if (mic || Build.VERSION.SDK_INT >= 33) {
                 SetupKey(R.string.allow, if (mic) SetupAction.MIC else SetupAction.NOTIFY, act)
             }
-            Text(stringResource(R.string.setup_denied), style = MuseType.small, color = LocalPalette.current.ink2)
+            Text(stringResource(R.string.setup_denied), style = DroidType.small, color = LocalPalette.current.ink2)
             ActionRow(stringResource(R.string.open_app_info), { act(SetupAction.APP_INFO) })
         }
         Step.BATTERY -> SetupKey(R.string.open_settings, SetupAction.BATTERY, act)
@@ -215,5 +215,5 @@ private fun StepControls(step: Step, act: (SetupAction) -> Unit) {
 
 @Composable
 private fun SetupKey(label: Int, action: SetupAction, act: (SetupAction) -> Unit, primary: Boolean = true) {
-    Key(stringResource(label), { act(action) }, Modifier.fillMaxWidth(), fill = if (primary) Signal.hero else null, style = MuseType.button)
+    Key(stringResource(label), { act(action) }, Modifier.fillMaxWidth(), fill = if (primary) Signal.hero else null, style = DroidType.button)
 }

@@ -8,7 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import gg.neighbor.musedive.ProviderMode
 import gg.neighbor.musedive.ProviderSettings
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +31,7 @@ class ProviderShots {
 
     @Test fun openAiSettings() {
         val app = RuntimeEnvironment.getApplication()
-        app.museDive.prefs.setProvider(ProviderSettings(
+        app.droidDive.prefs.setProvider(ProviderSettings(
             mode = ProviderMode.OPENAI,
             baseUrl = "https://provider.example/v1",
             apiKey = "sk-test",

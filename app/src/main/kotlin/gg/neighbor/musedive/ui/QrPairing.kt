@@ -40,7 +40,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.pairing.PairingImport
 import gg.neighbor.musedive.ui.theme.*
 import kotlinx.coroutines.CancellationException
@@ -82,7 +82,7 @@ fun PairingScreen(onBack: () -> Unit) {
         if (platform.isEmpty()) {
             PageTop(stringResource(R.string.pair_title), ::back)
             Module {
-                Text(stringResource(R.string.qr_choose), style = MuseType.body)
+                Text(stringResource(R.string.qr_choose), style = DroidType.body)
                 for (name in listOf("Mac", "Windows")) {
                     PairKey(name, { platform = name }, fill = Signal.hero)
                 }
@@ -91,13 +91,13 @@ fun PairingScreen(onBack: () -> Unit) {
             PairKey(stringResource(R.string.no_mac_title), { expanded = !expanded })
             if (expanded) {
                 Module(Modifier.padding(top = Space.m)) {
-                    Text(stringResource(R.string.no_mac_body), style = MuseType.note)
+                    Text(stringResource(R.string.no_mac_body), style = DroidType.note)
                 }
             }
             return@PageColumn
         }
         PageTop(stringResource(R.string.pair_title), ::back) {
-            Text("$platform · ${step + 1} / 3", style = MuseType.mono)
+            Text("$platform · ${step + 1} / 3", style = DroidType.mono)
         }
         Row(
             Modifier.padding(vertical = Space.l),
@@ -120,8 +120,8 @@ fun PairingScreen(onBack: () -> Unit) {
                 val pkg = if (isWindows) MUSE_PAIR_WIN_PKG else MUSE_PAIR_MAC_PKG
                 var copied by remember(platform) { mutableStateOf(false) }
                 Module {
-                    Text(stringResource(R.string.qr_download, platform, pkg), style = MuseType.body)
-                    Text(url, style = MuseType.mono, color = LocalPalette.current.ink2, modifier = Modifier.padding(top = Space.xs))
+                    Text(stringResource(R.string.qr_download, platform, pkg), style = DroidType.body)
+                    Text(url, style = DroidType.mono, color = LocalPalette.current.ink2, modifier = Modifier.padding(top = Space.xs))
                     Key(
                         stringResource(if (copied) R.string.qr_copied else R.string.qr_copy_link),
                         {
@@ -139,12 +139,12 @@ fun PairingScreen(onBack: () -> Unit) {
                 val context = LocalContext.current
                 var fallback by remember { mutableStateOf(false) }
                 Module {
-                    Text(stringResource(R.string.qr_link), style = MuseType.body)
+                    Text(stringResource(R.string.qr_link), style = DroidType.body)
                     ActionRow(stringResource(R.string.pair_sdk_open), {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SDK_PAGE))) }
                             .onFailure { fallback = true }
                     })
-                    if (fallback) Text(SDK_PAGE, style = MuseType.mono, color = LocalPalette.current.ink2)
+                    if (fallback) Text(SDK_PAGE, style = DroidType.mono, color = LocalPalette.current.ink2)
                 }
             }
             2 -> ScanPairing(busy, { busy = it }, onBack)
@@ -161,7 +161,7 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
-    val paired by context.museDive.pairing.paired.collectAsState()
+    val paired by context.droidDive.pairing.paired.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
     val failure = stringResource(R.string.qr_error)
     if (paired && !busy) {
@@ -169,10 +169,10 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
             if (message != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     Lamp(Signal.done)
-                    Text(message!!, style = MuseType.headline)
+                    Text(message!!, style = DroidType.headline)
                 }
             } else {
-                Text(stringResource(R.string.mac_existing), style = MuseType.body)
+                Text(stringResource(R.string.mac_existing), style = DroidType.body)
             }
         }
         Spacer(Modifier.height(Space.s))
@@ -180,12 +180,12 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
         return
     }
     Module {
-        Text(stringResource(R.string.qr_scan_body), style = MuseType.body)
-        Text(stringResource(R.string.qr_private), style = MuseType.small, color = LocalPalette.current.ink2)
+        Text(stringResource(R.string.qr_scan_body), style = DroidType.body)
+        Text(stringResource(R.string.qr_private), style = DroidType.small, color = LocalPalette.current.ink2)
         message?.let {
             Text(
                 it,
-                style = MuseType.note,
+                style = DroidType.note,
                 color = if (busy) LocalPalette.current.ink else MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(top = Space.xs),
             )
@@ -317,5 +317,5 @@ internal fun scannerErrorReason(error: Throwable): String = when (error) {
 
 @Composable
 private fun PairKey(text: String, onClick: () -> Unit, fill: Color? = null, enabled: Boolean = true) {
-    Key(text, onClick, Modifier.fillMaxWidth().padding(top = Space.l), fill, enabled, style = if (fill != null) MuseType.button else MuseType.keySmall)
+    Key(text, onClick, Modifier.fillMaxWidth().padding(top = Space.l), fill, enabled, style = if (fill != null) DroidType.button else DroidType.keySmall)
 }

@@ -42,7 +42,7 @@ class DetailsShots {
     @Test fun incompleteSetupGuardsStartAndPairing() {
         var visits = 0
         compose.setContent {
-            gg.neighbor.musedive.ui.theme.MuseDiveTheme {
+            gg.neighbor.musedive.ui.theme.DroidDiveTheme {
                 DetailsScreen(setup.copy(agreed = false), {}, { error("Unaccepted disclosure") }, { visits++ })
             }
         }

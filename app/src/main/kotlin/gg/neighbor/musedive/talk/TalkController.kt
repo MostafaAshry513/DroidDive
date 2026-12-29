@@ -14,7 +14,7 @@ import gg.neighbor.musedive.R
 import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.core.cue.TalkPress
 import gg.neighbor.musedive.cue.Tones
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +34,7 @@ class TalkController(
     private val backend: TalkBackend,
     private val onReply: (String) -> Unit,
 ) {
-    private val status = context.museDive.status
+    private val status = context.droidDive.status
     private val recorder = VoiceRecorder(context)
     private val speaker = ReplySpeaker(context)
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -84,7 +84,7 @@ class TalkController(
             true
         }
         if (live != true) return tell(
-            if (context.museDive.prefs.useOpenAi) R.string.talk_not_connected_ai else R.string.talk_not_connected,
+            if (context.droidDive.prefs.useOpenAi) R.string.talk_not_connected_ai else R.string.talk_not_connected,
         )
         audio.requestAudioFocus(listenFocus)
         Tones.listen()
@@ -121,7 +121,7 @@ class TalkController(
             false
         }
         if (!ok) tell(
-            if (context.museDive.prefs.useOpenAi) R.string.talk_failed_ai else R.string.talk_failed,
+            if (context.droidDive.prefs.useOpenAi) R.string.talk_failed_ai else R.string.talk_failed,
         )
         // Let the last reply be heard to the end before the turn is over.
         delay(SPEECH_START_MS)

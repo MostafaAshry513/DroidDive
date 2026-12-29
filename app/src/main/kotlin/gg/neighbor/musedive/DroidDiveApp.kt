@@ -12,7 +12,7 @@ import gg.neighbor.musedive.link.PairingStore
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Process-wide state shared by the services and the UI (they run in one process). */
-class MuseDiveApp : Application() {
+class DroidDiveApp : Application() {
     val prefs by lazy { AppPrefs(this) }
     val pairing by lazy { PairingStore(this) }
     val status = AppStatus()
@@ -23,7 +23,7 @@ class MuseDiveApp : Application() {
     }
 }
 
-val Context.museDive: MuseDiveApp get() = applicationContext as MuseDiveApp
+val Context.droidDive: DroidDiveApp get() = applicationContext as DroidDiveApp
 
 /** What the screens and notifications show. */
 class AppStatus {

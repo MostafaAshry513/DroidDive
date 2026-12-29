@@ -13,11 +13,11 @@ import android.graphics.drawable.Icon
 import gg.neighbor.musedive.AppStatus
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.core.cue.TalkPhase
-import gg.neighbor.musedive.link.MuseLinkService
+import gg.neighbor.musedive.link.DroidLinkService
 import gg.neighbor.musedive.talk.TalkActivity
 import gg.neighbor.musedive.ui.MainActivity
 
-/** Channels and the notifications MuseDive posts (DESIGN.md 9). */
+/** Channels and the notifications DroidDive posts (DESIGN.md 9). */
 object Notifications {
     const val CHANNEL_LINK = "link"
     const val CHANNEL_TALK = "talk"
@@ -53,8 +53,8 @@ object Notifications {
             .setShowWhen(false)
             .addAction(action(context, R.string.action_talk, talkIntent(context)))
             .addAction(action(context, if (paused) R.string.action_resume else R.string.action_pause,
-                MuseLinkService.pendingAction(context, if (paused) MuseLinkService.ACTION_RESUME else MuseLinkService.ACTION_PAUSE)))
-            .addAction(action(context, R.string.action_quit, MuseLinkService.pendingAction(context, MuseLinkService.ACTION_QUIT)))
+                DroidLinkService.pendingAction(context, if (paused) DroidLinkService.ACTION_RESUME else DroidLinkService.ACTION_PAUSE)))
+            .addAction(action(context, R.string.action_quit, DroidLinkService.pendingAction(context, DroidLinkService.ACTION_QUIT)))
             .build()
     }
 
@@ -64,7 +64,7 @@ object Notifications {
         .setContentText(context.getString(if (openAi) R.string.work_working_body_ai else R.string.work_working_body))
         .setOngoing(true)
         .setContentIntent(openApp(context))
-        .addAction(action(context, R.string.action_stop, MuseLinkService.pendingAction(context, MuseLinkService.ACTION_STOP_WORK)))
+        .addAction(action(context, R.string.action_stop, DroidLinkService.pendingAction(context, DroidLinkService.ACTION_STOP_WORK)))
         .build()
 
     fun result(context: Context, title: String, body: String): Notification = Notification.Builder(context, CHANNEL_RESULT)

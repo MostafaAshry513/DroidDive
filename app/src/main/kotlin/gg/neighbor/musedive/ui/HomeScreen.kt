@@ -19,10 +19,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import gg.neighbor.musedive.Finish
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.avatar.MuseAvatar
-import gg.neighbor.musedive.avatar.museAccent
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.avatar.DroidAvatar
+import gg.neighbor.musedive.avatar.droidAccent
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.talk.TalkTrigger
 import gg.neighbor.musedive.ui.home.*
 import gg.neighbor.musedive.ui.theme.*
@@ -31,13 +31,13 @@ import kotlinx.coroutines.delay
 @Composable
 fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, onPair: () -> Unit, onChat: () -> Unit = {}, onProvider: () -> Unit = {}) {
     val context = LocalContext.current
-    val app = context.museDive
+    val app = context.droidDive
     val link by app.status.link.collectAsState()
     val phase by app.status.talk.collectAsState()
     val banner by app.status.banner.collectAsState()
     val working by app.status.working.collectAsState()
     val policy by app.prefs.policy.collectAsState()
-    val running by MuseLinkService.running.collectAsState()
+    val running by DroidLinkService.running.collectAsState()
     val remaining = listOf(setup.microphone, setup.notifications, setup.battery).count { !it }
     val home = HomeModel.of(HomeInputs(setup.essentials, remaining, link, phase, policy.paused, running, working, setup.microphone,
         openAi = app.prefs.useOpenAi))
@@ -50,13 +50,13 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
     val heard by app.status.heard.collectAsState()
     val reply by app.status.reply.collectAsState()
     HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident,
-        chat = onChat, quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) }, transcript = listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n"),
+        chat = onChat, quit = { DroidLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) }, transcript = listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n"),
         press = {
         when (home.primary) {
             Primary.TALK, Primary.SEND -> TalkTrigger.press(context)
-            Primary.STOP -> context.startService(Intent(context, MuseLinkService::class.java).setAction(MuseLinkService.ACTION_STOP_WORK))
+            Primary.STOP -> context.startService(Intent(context, DroidLinkService::class.java).setAction(DroidLinkService.ACTION_STOP_WORK))
             Primary.RESUME -> app.prefs.setPaused(false)
-            Primary.START -> MuseLinkService.start(context, withMicrophone = setup.microphone)
+            Primary.START -> DroidLinkService.start(context, withMicrophone = setup.microphone)
             Primary.PAIR -> onPair()
             Primary.PAIR_AI -> onProvider()
             Primary.SETUP -> onSetup()
@@ -72,12 +72,12 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
     val palette = LocalPalette.current
     val ink = palette.ink
     val label = stringResource(home.primary.label)
-    val accent = museAccent(home.look) ?: if (home.problem) Signal.stop else Signal.done
+    val accent = droidAccent(home.look) ?: if (home.problem) Signal.stop else Signal.done
     Box(Modifier.fillMaxSize().background(palette.paper), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 480.dp).fillMaxSize().padding(horizontal = Space.side, vertical = Space.l),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("droiddive for android", Modifier.weight(1f), style = MuseType.mono, color = ink)
+                Text("droiddive for android", Modifier.weight(1f), style = DroidType.mono, color = ink)
                 Key(stringResource(R.string.home_type), chat)
                 Spacer(Modifier.width(Space.s))
                 Key(stringResource(R.string.home_details), details)
@@ -87,15 +87,15 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                 Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(Space.l))
                     DisplayPanel(Modifier.fillMaxWidth(), press.takeIf { home.primary == Primary.TALK || home.primary == Primary.SEND }, label) {
-                        if (museAccent(home.look) != null) MuseAvatar(home.look, Modifier.padding(top = Space.l).size(side))
+                        if (droidAccent(home.look) != null) DroidAvatar(home.look, Modifier.padding(top = Space.l).size(side))
                         else Spacer(Modifier.height(Space.xl))
                         DisplayStrip(home.look, accent, "muse", Modifier.padding(Space.l))
                     }
                     Text(stringResource(home.phase), Modifier.fillMaxWidth().padding(vertical = Space.l)
                         .semantics { liveRegion = LiveRegionMode.Polite }, color = ink,
-                        style = MuseType.phase, textAlign = TextAlign.Start)
+                        style = DroidType.phase, textAlign = TextAlign.Start)
                     if (transcript.isNotEmpty()) Text(transcript, Modifier.fillMaxWidth().padding(bottom = Space.l),
-                        style = MuseType.mono, color = ink)
+                        style = DroidType.mono, color = ink)
                     androidx.compose.material3.HorizontalDivider(color = ink.copy(alpha = .18f))
                     Row(Modifier.fillMaxWidth().padding(vertical = Space.m),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
@@ -103,7 +103,7 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                             Lamp(Signal.done, resident)
                             Spacer(Modifier.width(Space.s))
                             Text(stringResource(if (resident) R.string.avatar_hide else R.string.avatar_show),
-                                color = ink, style = MuseType.keySmall)
+                                color = ink, style = DroidType.keySmall)
                         }
                         if (waiting) Key(label, press)
                     }
@@ -111,7 +111,7 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
             }
             Key(if (waiting) stringResource(R.string.action_stop) else label,
                 if (waiting) quit else press, Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                fill = if (waiting || home.primary == Primary.STOP) Signal.stop else Signal.hero, style = MuseType.phase)
+                fill = if (waiting || home.primary == Primary.STOP) Signal.stop else Signal.hero, style = DroidType.phase)
         }
         if (banner != null) {
             Row(Modifier.widthIn(max = 480.dp).fillMaxWidth().background(palette.surface)
@@ -120,10 +120,10 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                 horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
                 Lamp(if (banner.ok) Signal.done else Signal.stop, true)
                 Column(Modifier.weight(1f)) {
-                    Text(banner.title, style = MuseType.phase)
-                    Text(banner.body, style = MuseType.mono, maxLines = 3)
+                    Text(banner.title, style = DroidType.phase)
+                    Text(banner.body, style = DroidType.mono, maxLines = 3)
                 }
-                Text(stringResource(R.string.home_banner_close), style = MuseType.keySmall)
+                Text(stringResource(R.string.home_banner_close), style = DroidType.keySmall)
             }
         }
     }

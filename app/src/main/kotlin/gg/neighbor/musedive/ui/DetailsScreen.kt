@@ -36,12 +36,12 @@ import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.a11y.AppLauncher
 import gg.neighbor.musedive.cue.Notifications
-import gg.neighbor.musedive.link.MuseLinkService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.link.DroidLinkService
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.ui.theme.ActionRow
 import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.Module
-import gg.neighbor.musedive.ui.theme.MuseType
+import gg.neighbor.musedive.ui.theme.DroidType
 import gg.neighbor.musedive.ui.theme.PageTop
 import gg.neighbor.musedive.ui.theme.SectionHeading
 import gg.neighbor.musedive.ui.theme.Signal
@@ -51,7 +51,7 @@ import gg.neighbor.musedive.ui.theme.StatusRow
 @Composable
 fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onSetup: () -> Unit, onProvider: () -> Unit = {}, onChat: () -> Unit = {}) {
     val context = LocalContext.current
-    val app = context.museDive
+    val app = context.droidDive
     val link by app.status.link.collectAsState()
     val trace by app.status.trace.entries.collectAsState()
     val heard by app.status.heard.collectAsState()
@@ -59,7 +59,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
     val hasTurn = heard.isNotBlank() || reply.isNotBlank()
     val policy by app.prefs.policy.collectAsState()
     val provider by app.prefs.provider.collectAsState()
-    val running by MuseLinkService.running.collectAsState()
+    val running by DroidLinkService.running.collectAsState()
     val apps = remember {
         AppLauncher(context).apps().filter { it.packageName != context.packageName }.sortedBy { it.label.lowercase() }
     }
@@ -72,7 +72,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                 Key(stringResource(R.string.details_forget), {
                     confirm = false
                     app.pairing.clear()
-                    MuseLinkService.instance?.restartLink()
+                    DroidLinkService.instance?.restartLink()
                 }, fill = Signal.stop)
             },
             dismissButton = { Key(stringResource(R.string.details_keep), { confirm = false }) },
@@ -92,15 +92,15 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                             Notifications.linkText(link, provider.mode == ProviderMode.OPENAI)
                         },
                     ),
-                        style = MuseType.headline)
+                        style = DroidType.headline)
                     (link as? AppStatus.Link.Retrying)?.let {
-                        Text(stringResource(R.string.link_retrying_reason, it.reason), style = MuseType.note)
+                        Text(stringResource(R.string.link_retrying_reason, it.reason), style = DroidType.note)
                     }
                     Toggle(stringResource(R.string.home_running), running) { on ->
                         when {
-                            !on -> MuseLinkService.quit(context)
+                            !on -> DroidLinkService.quit(context)
                             !setup.essentials -> onSetup()
-                            else -> MuseLinkService.start(context, withMicrophone = setup.microphone)
+                            else -> DroidLinkService.start(context, withMicrophone = setup.microphone)
                         }
                     }
                     Toggle(stringResource(R.string.home_pause), policy.paused, app.prefs::setPaused)
@@ -129,18 +129,18 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     }
                 }
                 SectionHeading(if (hasTurn) "05" else "04", stringResource(R.string.details_commands))
-                if (trace.isEmpty()) Text(stringResource(R.string.details_no_commands), style = MuseType.note)
+                if (trace.isEmpty()) Text(stringResource(R.string.details_no_commands), style = DroidType.note)
             }
             items(trace) { entry ->
                 Text(
                     stringResource(R.string.details_command_line, entry.command, entry.code, entry.durationMs),
-                    style = MuseType.mono,
+                    style = DroidType.mono,
                     color = if (entry.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                 )
             }
             item {
                 SectionHeading(if (hasTurn) "06" else "05", stringResource(R.string.details_blocked))
-                Text(stringResource(R.string.details_blocked_body), style = MuseType.note)
+                Text(stringResource(R.string.details_blocked_body), style = DroidType.note)
             }
             items(apps, key = { it.packageName + "/" + it.label }) { launcher ->
                 val blocked = launcher.packageName in policy.blockedPackages
@@ -158,7 +158,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
             }
             item {
                 Text(stringResource(R.string.details_version, BuildConfig.VERSION_NAME),
-                    Modifier.padding(vertical = Space.xl), style = MuseType.small)
+                    Modifier.padding(vertical = Space.xl), style = DroidType.small)
             }
         }
     }
@@ -176,7 +176,7 @@ private fun Toggle(label: String, checked: Boolean, change: (Boolean) -> Unit) {
         Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = change).padding(vertical = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f), style = MuseType.note)
+        Text(label, Modifier.weight(1f), style = DroidType.note)
         Switch(checked, onCheckedChange = null)
     }
 }

@@ -12,7 +12,7 @@ import gg.neighbor.musedive.core.openai.OpenAiSpeech
 import gg.neighbor.musedive.link.OkHttpMuseHttp
 import gg.neighbor.musedive.link.OkHttpMuseStream
 import gg.neighbor.musedive.link.OpenAiClient
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 
 /**
  * The OpenAI-compatible mind while the service runs: one agent with bounded conversation history, the phone's
@@ -23,7 +23,7 @@ class OpenAiRuntime(
     private val dispatcher: PhoneDispatcher,
     private val http: MuseHttp = OkHttpMuseHttp(OpenAiClient.okHttp),
 ) {
-    private val prefs = context.museDive.prefs
+    private val prefs = context.droidDive.prefs
     private val stream = OkHttpMuseStream(OpenAiClient.okHttp)
     private val agent = OpenAiAgent(
         config = { prefs.openAiConfig() ?: throw OpenAiException("OpenAI-compatible provider is not configured") },

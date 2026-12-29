@@ -33,8 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import gg.neighbor.musedive.avatar.MuseLook
-import gg.neighbor.musedive.avatar.MuseMode
+import gg.neighbor.musedive.avatar.DroidLook
+import gg.neighbor.musedive.avatar.DroidMode
 import kotlinx.coroutines.delay
 
 /** The one black display, with a glassy rim. Pressing it is the same as the main talk action. */
@@ -63,24 +63,24 @@ fun DisplayPanel(
 }
 
 /** The mode words printed under the face: fixed English, as on the gadget. */
-fun modeWord(look: MuseLook): String =
-    if (look.working && look.mode == MuseMode.THINKING) "working" else look.mode.name.lowercase()
+fun modeWord(look: DroidLook): String =
+    if (look.working && look.mode == DroidMode.THINKING) "working" else look.mode.name.lowercase()
 
 /** The strip under the face: the mode lamp and word, an 8-segment meter, and a legend on the right. */
 @Composable
-fun DisplayStrip(look: MuseLook, accent: Color, legend: String, modifier: Modifier = Modifier) {
+fun DisplayStrip(look: DroidLook, accent: Color, legend: String, modifier: Modifier = Modifier) {
     val ink = Color.White
     Row(
         modifier.clearAndSetSemantics { },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Lamp(accent, lit = look.mode != MuseMode.OFF)
+        Lamp(accent, lit = look.mode != DroidMode.OFF)
         Spacer(Modifier.width(Space.s))
-        Text(modeWord(look), style = MuseType.mono, color = ink, maxLines = 1)
+        Text(modeWord(look), style = DroidType.mono, color = ink, maxLines = 1)
         Spacer(Modifier.weight(1f))
         Meter(look, accent)
         Spacer(Modifier.weight(1f))
-        Text(legend, style = MuseType.mono, color = ink.copy(alpha = 0.75f), maxLines = 1)
+        Text(legend, style = DroidType.mono, color = ink.copy(alpha = 0.75f), maxLines = 1)
     }
 }
 
@@ -89,7 +89,7 @@ fun DisplayStrip(look: MuseLook, accent: Color, legend: String, modifier: Modifi
  * one pilot light at rest; none when off; all lit on an error. With animations removed, busy shows one light.
  */
 @Composable
-fun Meter(look: MuseLook, accent: Color) {
+fun Meter(look: DroidLook, accent: Color) {
     val moving = ValueAnimator.areAnimatorsEnabled()
     val busy = look.mode in BUSY
     var cursor by remember { mutableIntStateOf(0) }
@@ -102,8 +102,8 @@ fun Meter(look: MuseLook, accent: Color) {
         }
     }
     val lit: (Int) -> Boolean = when {
-        look.mode == MuseMode.OFF -> { _ -> false }
-        look.mode == MuseMode.ERROR -> { _ -> true }
+        look.mode == DroidMode.OFF -> { _ -> false }
+        look.mode == DroidMode.ERROR -> { _ -> true }
         busy && moving -> { i -> i == cursor || i == (cursor + SEGMENTS - 1) % SEGMENTS }
         else -> { i -> i == 0 }
     }
@@ -123,6 +123,6 @@ fun Meter(look: MuseLook, accent: Color) {
     }
 }
 
-private val BUSY = setOf(MuseMode.BOOT, MuseMode.LISTENING, MuseMode.THINKING, MuseMode.SPEAKING)
+private val BUSY = setOf(DroidMode.BOOT, DroidMode.LISTENING, DroidMode.THINKING, DroidMode.SPEAKING)
 private const val SEGMENTS = 8
 private const val CHASE_MS = 220L

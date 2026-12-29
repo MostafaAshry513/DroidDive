@@ -2,8 +2,8 @@ package gg.neighbor.musedive.ui.home
 
 import gg.neighbor.musedive.AppStatus.Link
 import gg.neighbor.musedive.R
-import gg.neighbor.musedive.avatar.MuseLook
-import gg.neighbor.musedive.avatar.MuseMode
+import gg.neighbor.musedive.avatar.DroidLook
+import gg.neighbor.musedive.avatar.DroidMode
 import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.cue.Notifications
 
@@ -20,39 +20,39 @@ enum class Primary(val label: Int) {
 }
 
 data class HomeModel(
-    val look: MuseLook, val phase: Int, val primary: Primary, val stepsLeft: Int? = null,
+    val look: DroidLook, val phase: Int, val primary: Primary, val stepsLeft: Int? = null,
     val raw: String? = null, val talking: Boolean = false, val problem: Boolean = false,
 ) {
     companion object {
         fun of(input: HomeInputs): HomeModel = with(input) {
-            val off = MuseLook(MuseMode.OFF)
+            val off = DroidLook(DroidMode.OFF)
             if (paused && essentials) return HomeModel(off, R.string.home_phase_paused, Primary.RESUME)
             if (running && working && talk == TalkPhase.IDLE) {
                 return HomeModel(
-                    MuseLook(MuseMode.THINKING, working = true),
+                    DroidLook(DroidMode.THINKING, working = true),
                     if (openAi) R.string.home_phase_working_ai else R.string.home_phase_working,
                     Primary.STOP,
                 )
             }
             if (running && talk != TalkPhase.IDLE) {
                 val mode = when (talk) {
-                    TalkPhase.PREPARING -> MuseMode.BOOT
-                    TalkPhase.LISTENING -> MuseMode.LISTENING
-                    TalkPhase.ANSWERING -> MuseMode.SPEAKING
-                    else -> MuseMode.THINKING
+                    TalkPhase.PREPARING -> DroidMode.BOOT
+                    TalkPhase.LISTENING -> DroidMode.LISTENING
+                    TalkPhase.ANSWERING -> DroidMode.SPEAKING
+                    else -> DroidMode.THINKING
                 }
                 val key = when {
                     working -> Primary.STOP
                     talk == TalkPhase.LISTENING || talk == TalkPhase.PREPARING -> Primary.SEND
                     else -> Primary.TALK
                 }
-                return HomeModel(MuseLook(mode, working && mode == MuseMode.THINKING),
+                return HomeModel(DroidLook(mode, working && mode == DroidMode.THINKING),
                     Notifications.talkText(talk, openAi), key, talking = true)
             }
             if (!essentials) return HomeModel(off, R.string.home_phase_setup, Primary.SETUP)
             if (link == Link.PairAgain || link == Link.NotPaired) {
                 return HomeModel(
-                    MuseLook(MuseMode.ERROR),
+                    DroidLook(DroidMode.ERROR),
                     if (openAi) R.string.provider_not_configured else R.string.link_pair_again,
                     if (openAi) Primary.PAIR_AI else Primary.PAIR,
                     problem = true,
@@ -62,7 +62,7 @@ data class HomeModel(
             if (!microphone) return HomeModel(off, R.string.talk_no_mic, Primary.SETUP)
             val ready = link == Link.Ready
             HomeModel(
-                MuseLook(if (ready) MuseMode.IDLE else MuseMode.BOOT),
+                DroidLook(if (ready) DroidMode.IDLE else DroidMode.BOOT),
                 if (ready) R.string.home_phase_ready else Notifications.linkText(link, openAi),
                 Primary.TALK, stepsLeft.takeIf { it > 0 }, (link as? Link.Retrying)?.reason,
             )

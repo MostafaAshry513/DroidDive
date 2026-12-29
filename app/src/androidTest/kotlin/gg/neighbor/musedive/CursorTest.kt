@@ -25,10 +25,10 @@ class CursorTest {
         AccessibilityCommandsTest.enableService()
         val inst = InstrumentationRegistry.getInstrumentation()
         val service = checkNotNull(PilotAccessibilityService.current)
-        val prefs = service.museDive.prefs
+        val prefs = service.droidDive.prefs
         val original = prefs.showAvatar.value
         val idle = gg.neighbor.musedive.core.cue.TalkPhase.IDLE
-        lateinit var face: gg.neighbor.musedive.a11y.MuseCompanion
+        lateinit var face: gg.neighbor.musedive.a11y.DroidCompanion
         fun touch(action: Int, x: Float) = inst.runOnMainSync {
             val now = SystemClock.uptimeMillis()
             val e = android.view.MotionEvent.obtain(now, now, action, x, 40f, 0)
@@ -37,7 +37,7 @@ class CursorTest {
         }
         inst.runOnMainSync {
             prefs.setAvatar(true)
-            face = gg.neighbor.musedive.a11y.MuseCompanion(service)
+            face = gg.neighbor.musedive.a11y.DroidCompanion(service)
             face.update(true, true, idle, false)
         }
         try {
@@ -56,8 +56,8 @@ class CursorTest {
             SystemClock.sleep(android.view.ViewConfiguration.getLongPressTimeout() + 300L)
             touch(1, 30f)
             assertFalse(prefs.showAvatar.value)
-            assertEquals(idle, service.museDive.status.talk.value)
-            assertFalse(gg.neighbor.musedive.link.MuseLinkService.running.value)
+            assertEquals(idle, service.droidDive.status.talk.value)
+            assertFalse(gg.neighbor.musedive.link.DroidLinkService.running.value)
         } finally {
             inst.runOnMainSync { face.hide(); prefs.setAvatar(original) }
         }
@@ -68,9 +68,9 @@ class CursorTest {
         val inst = InstrumentationRegistry.getInstrumentation()
         val service = checkNotNull(PilotAccessibilityService.current)
         ActivityScenario.launch(TestTargetActivity::class.java).use {
-            lateinit var face: gg.neighbor.musedive.a11y.MuseCompanion
+            lateinit var face: gg.neighbor.musedive.a11y.DroidCompanion
             inst.runOnMainSync {
-                face = gg.neighbor.musedive.a11y.MuseCompanion(service)
+                face = gg.neighbor.musedive.a11y.DroidCompanion(service)
                 face.update(true, false, gg.neighbor.musedive.core.cue.TalkPhase.IDLE, false)
                 assertFalse(face.isAttachedToWindow)
                 face.update(true, true, gg.neighbor.musedive.core.cue.TalkPhase.IDLE, false)

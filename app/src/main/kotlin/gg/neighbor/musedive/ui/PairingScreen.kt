@@ -45,7 +45,7 @@ import gg.neighbor.musedive.pairing.BlePairingPeripheral
 import gg.neighbor.musedive.pairing.PairingImport
 import gg.neighbor.musedive.pairing.MacPairing
 import gg.neighbor.musedive.pairing.PairingService
-import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.droidDive
 import gg.neighbor.musedive.ui.theme.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -113,7 +113,7 @@ private fun BluetoothPairing(): Boolean {
     var useMac by remember { mutableStateOf(true) }
     var macJob by remember { mutableStateOf<Job?>(null) }
     var macState by remember { mutableStateOf<MacPairing.State?>(null) }
-    val paired by context.museDive.pairing.paired.collectAsState()
+    val paired by context.droidDive.pairing.paired.collectAsState()
     var token by remember { mutableStateOf("") }
     var peripheral by remember { mutableStateOf<BlePairingPeripheral?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
